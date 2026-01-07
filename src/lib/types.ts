@@ -1,0 +1,79 @@
+export type Branch = {
+  id: string;
+  name: string;
+};
+
+export type PaymentMethod = {
+  id: string;
+  name: string;
+};
+
+export type Account = {
+  id: string;
+  name: string;
+  branchId: string;
+};
+
+export type Service = {
+  id: string;
+  name: string;
+  defaultPrice: number;
+  category: 'Urut' | 'Bekam' | 'Paket' | 'Lainnya';
+};
+
+export type ExpenseCategory = {
+  id: string;
+  name: string;
+};
+
+export type Staff = {
+  id: string;
+  name: string;
+  branchId: string;
+  scheme: 'Gaji' | 'Komisi' | 'Campuran';
+  avatarUrl: string;
+};
+
+export type Sale = {
+  id: string;
+  date: string; // Using string to simplify data handling
+  branchId: string;
+  invoiceNumber: string;
+  customer?: string;
+  serviceId: string;
+  quantity: number;
+  price: number;
+  discount: number;
+  total: number;
+  paymentMethodId: string;
+  accountId: string;
+  staffId: string;
+  notes?: string;
+};
+
+export type Expense = {
+  id: string;
+  date: string; // Using string to simplify data handling
+  branchId: string;
+  refNumber?: string;
+  supplier?: string;
+  categoryId: string;
+  description: string;
+  amount: number;
+  paymentMethodId: string;
+  accountId: string;
+  receiptUrl?: string;
+  notes?: string;
+  approvedBy?: string;
+};
+
+export type CashMovement = {
+  id: string;
+  date: string; // Using string to simplify data handling
+  fromAccountId: string;
+  toAccountId: string;
+  branchId: string;
+  amount: number;
+  description: string;
+  pic: string;
+};
