@@ -1,0 +1,16 @@
+diff --git a/node_modules/react-to-print/package.json b/node_modules/react-to-print/package.json
+index 36c04f9..95f9e2e 100644
+--- a/node_modules/react-to-print/package.json
++++ b/node_modules/react-to-print/package.json
+@@ -60,7 +60,7 @@
+   "peerDependencies": {
+     "react": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0",
+     "react-dom": "^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0"
+   },
+   "resolutions": {
+     "react-to-print/react": "18.2.0"
+   }
+-}
++  }
++}
+\ No newline at end of file

@@ -66,3 +66,39 @@
     @apply bg-background text-foreground;
   }
 }
+
+@media print {
+  body {
+    background-color: white;
+    color: black;
+  }
+  .no-print {
+    display: none;
+  }
+  .print-area {
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 2rem;
+  }
+  .print-area .print-header {
+    display: block;
+  }
+  .print-area .card {
+    border: 1px solid #e2e8f0;
+    box-shadow: none;
+  }
+  main {
+    padding: 0;
+  }
+  [data-sidebar-wrapper], .sidebar-wrapper, body > .p-4 {
+    display: none;
+  }
+  .p-4, .sm\:p-6, .lg\:p-8 {
+    padding: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
