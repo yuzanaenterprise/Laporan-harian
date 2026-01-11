@@ -39,7 +39,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Edit } from "lucide-react";
-import type { Staff, Service, ExpenseCategory } from "@/lib/types";
+import type { Staff, Service, ExpenseCategory, Branch } from "@/lib/types";
 
 export default function SettingsPage() {
   const [isStaffDialogOpen, setIsStaffDialogOpen] = useState(false);
@@ -50,6 +50,9 @@ export default function SettingsPage() {
 
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | null>(null);
+
+  const [isBranchDialogOpen, setIsBranchDialogOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", {
@@ -108,6 +111,23 @@ export default function SettingsPage() {
     setIsCategoryDialogOpen(open);
   };
 
+  const handleEditBranch = (branch: Branch) => {
+    setSelectedBranch(branch);
+    setIsBranchDialogOpen(true);
+  };
+
+  const handleAddNewBranch = () => {
+    setSelectedBranch(null);
+    setIsBranchDialogOpen(true);
+  };
+
+  const handleBranchDialogClose = (open: boolean) => {
+    if (!open) {
+      setSelectedBranch(null);
+    }
+    setIsBranchDialogOpen(open);
+  };
+
   return (
     <>
       <PageHeader
@@ -115,6 +135,43 @@ export default function SettingsPage() {
         description="Lihat data master yang digunakan di seluruh aplikasi."
       />
       <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Daftar Cabang</CardTitle>
+            <Button onClick={handleAddNewBranch} size="sm">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Tambah Cabang
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nama Cabang</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {branches.map((branch) => (
+                  <TableRow key={branch.id}>
+                    <TableCell className="font-medium">
+                      {branch.name}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEditBranch(branch)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Daftar Layanan</CardTitle>
@@ -246,6 +303,36 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={isBranchDialogOpen} onOpenChange={handleBranchDialogClose}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedBranch ? "Edit Cabang" : "Tambah Cabang Baru"}
+            </DialogTitle>
+            <DialogDescription>
+              Isi detail di bawah ini untuk{" "}
+              {selectedBranch ? "memperbarui" : "menambahkan"} cabang.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="branch-name" className="text-right">
+                Nama Cabang
+              </Label>
+              <Input
+                id="branch-name"
+                defaultValue={selectedBranch?.name}
+                className="col-span-3"
+                placeholder="Nama cabang"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="submit">Simpan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={isStaffDialogOpen} onOpenChange={handleStaffDialogClose}>
         <DialogContent className="sm:max-w-[425px]">
@@ -434,5 +521,3 @@ export default function SettingsPage() {
     </>
   );
 }
-
-    
