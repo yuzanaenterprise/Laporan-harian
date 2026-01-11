@@ -9,7 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -32,6 +32,7 @@ import { staff, attendance, sales, payrollAdjustments } from "@/lib/data";
 import type { Staff, Sale, Attendance, PayrollAdjustment } from "@/lib/types";
 import { Printer, FileText } from "lucide-react";
 import { format, differenceInHours, getMonth, getYear } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const OVERTIME_RATE = 2; // BND per hour
 
@@ -44,6 +45,71 @@ type PayrollData = {
   totalDeduction: number;
   netPay: number;
 };
+
+function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) {
+    const formatCurrency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "BND" }).format(amount);
+    
+    return (
+        <div className="payslip-card mb-8 p-6 border rounded-lg break-inside-avoid">
+            <DialogHeader className="text-center print-header">
+                <DialogTitle className="font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
+                <DialogDescription>
+                    Periode: {period}
+                </DialogDescription>
+            </DialogHeader>
+            <div className="my-4">
+                <div className="flex justify-between py-2 border-b">
+                    <span className="text-muted-foreground">Nama Karyawan</span>
+                    <span className="font-medium">{payroll.staff.name}</span>
+                </div>
+                <div className="flex justify-between py-2 border-b">
+                    <span className="text-muted-foreground">Cabang</span>
+                    <span className="font-medium">{staff.find(s => s.id === payroll.staff.id)?.name}</span>
+                </div>
+            </div>
+            <div className="my-4">
+                <h4 className="font-semibold mb-2">Pendapatan</h4>
+                <div className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Gaji Pokok</span>
+                    <span>{formatCurrency(payroll.baseSalary)}</span>
+                </div>
+                 <div className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Uang Lembur</span>
+                    <span>{formatCurrency(payroll.overtimePay)}</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Komisi Penjualan</span>
+                    <span>{formatCurrency(payroll.commission)}</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Bonus/Reward</span>
+                    <span>{formatCurrency(payroll.totalBonus)}</span>
+                </div>
+                <div className="flex justify-between py-2 border-t mt-2 font-bold">
+                    <span>Total Pendapatan</span>
+                    <span>{formatCurrency(payroll.baseSalary + payroll.overtimePay + payroll.commission + payroll.totalBonus)}</span>
+                </div>
+            </div>
+             <div className="my-4">
+                <h4 className="font-semibold mb-2">Potongan</h4>
+                <div className="flex justify-between py-1.5">
+                    <span className="text-muted-foreground">Lain-lain</span>
+                    <span>{formatCurrency(payroll.totalDeduction)}</span>
+                </div>
+                 <div className="flex justify-between py-2 border-t mt-2 font-bold">
+                    <span>Total Potongan</span>
+                    <span>{formatCurrency(payroll.totalDeduction)}</span>
+                </div>
+            </div>
+            <div className="mt-4 pt-4 border-t-2 border-dashed">
+                 <div className="flex justify-between text-lg font-bold">
+                    <span>GAJI BERSIH (NET PAY)</span>
+                    <span>{formatCurrency(payroll.netPay)}</span>
+                </div>
+            </div>
+        </div>
+    )
+}
 
 export default function PayrollPage() {
     const [isPayslipOpen, setIsPayslipOpen] = useState(false);
@@ -117,114 +183,66 @@ export default function PayrollPage() {
 
   return (
     <>
-      <PageHeader
-        title="Penggajian Karyawan"
-        description={`Daftar Gaji untuk Periode ${currentPeriod}`}
-      />
-      <Card>
-        <CardHeader>
-          <CardTitle>Daftar Gaji</CardTitle>
-          <CardDescription>
-            Ringkasan gaji untuk semua karyawan pada periode ini.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nama Staff</TableHead>
-                <TableHead className="text-right">Gaji Pokok</TableHead>
-                <TableHead className="text-right">Komisi</TableHead>
-                <TableHead className="text-right">Lembur</TableHead>
-                <TableHead className="text-right">Bonus</TableHead>
-                <TableHead className="text-right">Potongan</TableHead>
-                <TableHead className="text-right">Gaji Bersih</TableHead>
-                <TableHead className="text-right no-print">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {payrollData.map((p) => (
-                <TableRow key={p.staff.id}>
-                    <TableCell className="font-medium">{p.staff.name}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(p.baseSalary)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(p.commission)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(p.overtimePay)}</TableCell>
-                    <TableCell className="text-right text-green-600">{formatCurrency(p.totalBonus)}</TableCell>
-                    <TableCell className="text-right text-red-600">{formatCurrency(p.totalDeduction)}</TableCell>
-                    <TableCell className="text-right font-bold">{formatCurrency(p.netPay)}</TableCell>
-                    <TableCell className="text-right no-print">
-                        <Button variant="outline" size="sm" onClick={() => handleViewPayslip(p)}>
-                            <FileText className="mr-2 h-4 w-4" />
-                            Lihat Slip
-                        </Button>
-                    </TableCell>
+      <div className="print:hidden">
+        <PageHeader
+            title="Penggajian Karyawan"
+            description={`Daftar Gaji untuk Periode ${currentPeriod}`}
+        >
+            <Button onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" />
+                Cetak Semua Slip
+            </Button>
+        </PageHeader>
+        <Card>
+            <CardHeader>
+            <CardTitle>Daftar Gaji</CardTitle>
+            <CardDescription>
+                Ringkasan gaji untuk semua karyawan pada periode ini.
+            </CardDescription>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Nama Staff</TableHead>
+                    <TableHead className="text-right">Gaji Pokok</TableHead>
+                    <TableHead className="text-right">Komisi</TableHead>
+                    <TableHead className="text-right">Lembur</TableHead>
+                    <TableHead className="text-right">Bonus</TableHead>
+                    <TableHead className="text-right">Potongan</TableHead>
+                    <TableHead className="text-right">Gaji Bersih</TableHead>
+                    <TableHead className="text-right no-print">Aksi</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                {payrollData.map((p) => (
+                    <TableRow key={p.staff.id}>
+                        <TableCell className="font-medium">{p.staff.name}</TableCell>
+                        <TableCell className="text-right">{formatCurrency(p.baseSalary)}</TableCell>
+                        <TableCell className="text-right">{formatCurrency(p.commission)}</TableCell>
+                        <TableCell className="text-right">{formatCurrency(p.overtimePay)}</TableCell>
+                        <TableCell className="text-right text-green-600">{formatCurrency(p.totalBonus)}</TableCell>
+                        <TableCell className="text-right text-red-600">{formatCurrency(p.totalDeduction)}</TableCell>
+                        <TableCell className="text-right font-bold">{formatCurrency(p.netPay)}</TableCell>
+                        <TableCell className="text-right no-print">
+                            <Button variant="outline" size="sm" onClick={() => handleViewPayslip(p)}>
+                                <FileText className="mr-2 h-4 w-4" />
+                                Lihat Slip
+                            </Button>
+                        </TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+      </div>
 
       <Dialog open={isPayslipOpen} onOpenChange={setIsPayslipOpen}>
         <DialogContent className="sm:max-w-md print-area">
             {selectedPayroll && (
                 <>
-                <DialogHeader className="text-center print-header">
-                    <DialogTitle className="font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
-                    <DialogDescription>
-                        Periode: {currentPeriod}
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="my-4">
-                    <div className="flex justify-between py-2 border-b">
-                        <span className="text-muted-foreground">Nama Karyawan</span>
-                        <span className="font-medium">{selectedPayroll.staff.name}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b">
-                        <span className="text-muted-foreground">Cabang</span>
-                        <span className="font-medium">{staff.find(s => s.id === selectedPayroll.staff.id)?.name}</span>
-                    </div>
-                </div>
-                <div className="my-4">
-                    <h4 className="font-semibold mb-2">Pendapatan</h4>
-                    <div className="flex justify-between py-1.5">
-                        <span className="text-muted-foreground">Gaji Pokok</span>
-                        <span>{formatCurrency(selectedPayroll.baseSalary)}</span>
-                    </div>
-                     <div className="flex justify-between py-1.5">
-                        <span className="text-muted-foreground">Uang Lembur</span>
-                        <span>{formatCurrency(selectedPayroll.overtimePay)}</span>
-                    </div>
-                    <div className="flex justify-between py-1.5">
-                        <span className="text-muted-foreground">Komisi Penjualan</span>
-                        <span>{formatCurrency(selectedPayroll.commission)}</span>
-                    </div>
-                    <div className="flex justify-between py-1.5">
-                        <span className="text-muted-foreground">Bonus/Reward</span>
-                        <span>{formatCurrency(selectedPayroll.totalBonus)}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-t mt-2 font-bold">
-                        <span>Total Pendapatan</span>
-                        <span>{formatCurrency(selectedPayroll.baseSalary + selectedPayroll.overtimePay + selectedPayroll.commission + selectedPayroll.totalBonus)}</span>
-                    </div>
-                </div>
-                 <div className="my-4">
-                    <h4 className="font-semibold mb-2">Potongan</h4>
-                    <div className="flex justify-between py-1.5">
-                        <span className="text-muted-foreground">Lain-lain</span>
-                        <span>{formatCurrency(selectedPayroll.totalDeduction)}</span>
-                    </div>
-                     <div className="flex justify-between py-2 border-t mt-2 font-bold">
-                        <span>Total Potongan</span>
-                        <span>{formatCurrency(selectedPayroll.totalDeduction)}</span>
-                    </div>
-                </div>
-                <div className="mt-4 pt-4 border-t-2 border-dashed">
-                     <div className="flex justify-between text-lg font-bold">
-                        <span>GAJI BERSIH (NET PAY)</span>
-                        <span>{formatCurrency(selectedPayroll.netPay)}</span>
-                    </div>
-                </div>
+                <Payslip payroll={selectedPayroll} period={currentPeriod} />
                 <DialogFooter className="mt-6 no-print">
                     <Button type="button" variant="outline" onClick={() => setIsPayslipOpen(false)}>Tutup</Button>
                     <Button type="button" onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Cetak</Button>
@@ -233,6 +251,12 @@ export default function PayrollPage() {
             )}
         </DialogContent>
       </Dialog>
+
+      <div className="hidden print:block">
+        {payrollData.map(p => (
+            <Payslip key={p.staff.id} payroll={p} period={currentPeriod} />
+        ))}
+      </div>
     </>
   );
 }
