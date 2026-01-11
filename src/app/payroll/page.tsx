@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -30,7 +31,16 @@ import {
 import { staff, attendance, sales, payrollAdjustments, branches } from "@/lib/data";
 import type { Staff, Sale, Attendance, PayrollAdjustment } from "@/lib/types";
 import { Printer, FileText } from "lucide-react";
-import { format, getMonth, getYear } from "date-fns";
+import { format, getMonth, getYear, parse } from "date-fns";
+import id from "date-fns/locale/id";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 
 const OVERTIME_RATE = 2; // BND per hour
 
@@ -42,6 +52,7 @@ type PayrollData = {
   totalBonus: number;
   totalDeduction: number;
   netPay: number;
+  period: string;
 };
 
 function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) {
@@ -52,7 +63,7 @@ function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) 
             <div className="text-center">
                 <h3 className="font-headline text-xl font-bold">Slip Gaji Karyawan</h3>
                 <p className="text-muted-foreground text-sm">
-                    Periode: {period}
+                    Periode: {payroll.period || period}
                 </p>
             </div>
             <div className="my-4">
@@ -109,27 +120,30 @@ function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) 
     )
 }
 
+const years = Array.from(new Set(sales.map(s => getYear(new Date(s.date))))).sort((a,b) => b-a);
+const months = Array.from({length: 12}, (_, i) => format(new Date(0, i), 'MMMM', {locale: id}));
+
 export default function PayrollPage() {
     const [isPayslipOpen, setIsPayslipOpen] = useState(false);
     const [selectedPayroll, setSelectedPayroll] = useState<PayrollData | null>(null);
-    const [currentPeriod, setCurrentPeriod] = useState(format(new Date(), "MMMM yyyy"));
+    
+    const [selectedYear, setSelectedYear] = useState(getYear(new Date()).toString());
+    const [selectedMonth, setSelectedMonth] = useState((new Date().getMonth()).toString()); // 0-11
+    const [selectedStaff, setSelectedStaff] = useState('all');
 
     const calculatePayroll = (staffMember: Staff, month: number, year: number): PayrollData => {
         const staffSales = sales.filter(s => s.staffId === staffMember.id && getMonth(new Date(s.date)) === month && getYear(new Date(s.date)) === year);
         const staffAttendance = attendance.filter(a => a.staffId === staffMember.id && getMonth(new Date(a.checkIn)) === month && getYear(new Date(a.checkIn)) === year);
         const staffAdjustments = payrollAdjustments.filter(adj => adj.staffId === staffMember.id && adj.period === `${year}-${String(month + 1).padStart(2, '0')}`);
 
-        // Base Salary
         const baseSalary = staffMember.gaji || 0;
 
-        // Commission
         let commission = 0;
         if (staffMember.komisi && staffMember.komisi > 0) {
             const totalSales = staffSales.reduce((sum, s) => sum + s.total, 0);
             commission = totalSales * (staffMember.komisi / 100);
         }
 
-        // Overtime
         let totalOvertimeHours = 0;
         staffAttendance.forEach(att => {
             if (!att.checkIn || !att.checkOut) return;
@@ -147,11 +161,9 @@ export default function PayrollPage() {
         });
         const overtimePay = Math.round(totalOvertimeHours * OVERTIME_RATE);
 
-        // Bonus and Deductions
         const totalBonus = staffAdjustments.filter(a => a.type === 'bonus').reduce((sum, a) => sum + a.amount, 0);
         const totalDeduction = staffAdjustments.filter(a => a.type === 'deduction').reduce((sum, a) => sum + a.amount, 0);
 
-        // Net Pay
         const netPay = baseSalary + commission + overtimePay + totalBonus - totalDeduction;
 
         return {
@@ -161,13 +173,39 @@ export default function PayrollPage() {
             overtimePay,
             totalBonus,
             totalDeduction,
-            netPay
+            netPay,
+            period: format(new Date(year, month), "MMMM yyyy", { locale: id })
         }
     }
 
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const payrollData = staff.map(s => calculatePayroll(s, currentMonth, currentYear));
+    const getPayrollData = (): PayrollData[] => {
+        const year = parseInt(selectedYear);
+        const staffToProcess = selectedStaff === 'all' ? staff : staff.filter(s => s.id === selectedStaff);
+
+        if (selectedMonth === 'all') { // Yearly calculation
+            return staffToProcess.map(staffMember => {
+                let yearlyData: Omit<PayrollData, 'staff' | 'period'> = { baseSalary: 0, commission: 0, overtimePay: 0, totalBonus: 0, totalDeduction: 0, netPay: 0 };
+                for (let m = 0; m < 12; m++) {
+                    const monthlyData = calculatePayroll(staffMember, m, year);
+                    yearlyData.baseSalary += monthlyData.baseSalary;
+                    yearlyData.commission += monthlyData.commission;
+                    yearlyData.overtimePay += monthlyData.overtimePay;
+                    yearlyData.totalBonus += monthlyData.totalBonus;
+                    yearlyData.totalDeduction += monthlyData.totalDeduction;
+                    yearlyData.netPay += monthlyData.netPay;
+                }
+                return { ...yearlyData, staff: staffMember, period: `Tahun ${year}` };
+            });
+        } else { // Monthly calculation
+            const month = parseInt(selectedMonth);
+            return staffToProcess.map(s => calculatePayroll(s, month, year));
+        }
+    }
+
+    const payrollData = getPayrollData();
+    const periodString = selectedMonth === 'all' 
+        ? `Tahun ${selectedYear}`
+        : `${months[parseInt(selectedMonth)]} ${selectedYear}`;
 
     const formatCurrency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "BND" }).format(amount);
     
@@ -179,24 +217,77 @@ export default function PayrollPage() {
     const handlePrint = () => {
         window.print();
     }
+    
+    const handlePrintSingle = () => {
+        const printContent = document.getElementById('payslip-print-area-single');
+        if (printContent) {
+            const printWindow = window.open('', '', 'height=800,width=1000');
+            if (printWindow) {
+                printWindow.document.write('<html><head><title>Cetak Slip Gaji</title>');
+                const styles = Array.from(document.styleSheets)
+                    .map(s => s.href ? `<link rel="stylesheet" href="${s.href}">` : '')
+                    .join('');
+                printWindow.document.write(styles);
+                printWindow.document.write('<style>.payslip-card { page-break-inside: avoid; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; font-size: 10px; width: 100%; box-sizing: border-box; } .payslip-card h3 { font-size: 14px; } .payslip-card .text-lg { font-size: 12px; } </style>');
+                printWindow.document.write('</head><body>');
+                printWindow.document.write(printContent.innerHTML);
+                printWindow.document.write('</body></html>');
+                printWindow.document.close();
+                printWindow.focus();
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                }, 250);
+            }
+        }
+    };
+
 
   return (
     <>
       <div className="print:hidden">
         <PageHeader
             title="Penggajian Karyawan"
-            description={`Daftar Gaji untuk Periode ${currentPeriod}`}
+            description={`Daftar Gaji untuk Periode ${periodString}`}
         >
+          <div className="flex items-center gap-2">
+             <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Pilih Tahun" />
+                </SelectTrigger>
+                <SelectContent>
+                    {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+                </SelectContent>
+            </Select>
+             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Pilih Bulan" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">Semua Bulan</SelectItem>
+                    {months.map((m, i) => <SelectItem key={i} value={i.toString()}>{m}</SelectItem>)}
+                </SelectContent>
+            </Select>
+            <Select value={selectedStaff} onValueChange={setSelectedStaff}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Pilih Karyawan" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">Semua Karyawan</SelectItem>
+                    {staff.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                </SelectContent>
+            </Select>
             <Button onClick={handlePrint}>
                 <Printer className="mr-2 h-4 w-4" />
-                Cetak Semua Slip
+                Cetak
             </Button>
+          </div>
         </PageHeader>
         <Card>
             <CardHeader>
             <CardTitle>Daftar Gaji</CardTitle>
             <CardDescription>
-                Ringkasan gaji untuk semua karyawan pada periode ini.
+                Ringkasan gaji untuk karyawan pada periode yang dipilih.
             </CardDescription>
             </CardHeader>
             <CardContent>
@@ -204,6 +295,7 @@ export default function PayrollPage() {
                 <TableHeader>
                 <TableRow>
                     <TableHead>Nama Staff</TableHead>
+                    <TableHead>Periode</TableHead>
                     <TableHead className="text-right">Gaji Pokok</TableHead>
                     <TableHead className="text-right">Komisi</TableHead>
                     <TableHead className="text-right">Lembur</TableHead>
@@ -215,8 +307,9 @@ export default function PayrollPage() {
                 </TableHeader>
                 <TableBody>
                 {payrollData.map((p) => (
-                    <TableRow key={p.staff.id}>
+                    <TableRow key={`${p.staff.id}-${p.period}`}>
                         <TableCell className="font-medium">{p.staff.name}</TableCell>
+                        <TableCell>{p.period}</TableCell>
                         <TableCell className="text-right">{formatCurrency(p.baseSalary)}</TableCell>
                         <TableCell className="text-right">{formatCurrency(p.commission)}</TableCell>
                         <TableCell className="text-right">{formatCurrency(p.overtimePay)}</TableCell>
@@ -238,27 +331,29 @@ export default function PayrollPage() {
       </div>
 
       <Dialog open={isPayslipOpen} onOpenChange={setIsPayslipOpen}>
-        <DialogContent className="sm:max-w-md print-area">
-            {selectedPayroll && (
-                <>
-                <DialogHeader className="print-header hidden">
-                    <DialogTitle>Slip Gaji</DialogTitle>
-                </DialogHeader>
-                <Payslip payroll={selectedPayroll} period={currentPeriod} />
-                <DialogFooter className="mt-6 no-print">
-                    <Button type="button" variant="outline" onClick={() => setIsPayslipOpen(false)}>Tutup</Button>
-                    <Button type="button" onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Cetak</Button>
-                </DialogFooter>
-                </>
-            )}
+        <DialogContent className="sm:max-w-md">
+           <DialogHeader>
+                <DialogTitle>Slip Gaji</DialogTitle>
+                <DialogDescription>
+                    Rincian gaji untuk {selectedPayroll?.staff.name} periode {selectedPayroll?.period}.
+                </DialogDescription>
+            </DialogHeader>
+            <div id="payslip-print-area-single">
+              {selectedPayroll && <Payslip payroll={selectedPayroll} period={periodString} />}
+            </div>
+            <DialogFooter className="mt-6 no-print">
+                <Button type="button" variant="outline" onClick={() => setIsPayslipOpen(false)}>Tutup</Button>
+                <Button type="button" onClick={handlePrintSingle}><Printer className="mr-2 h-4 w-4" /> Cetak</Button>
+            </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <div className="hidden print-only print-grid">
-        {payrollData.map(p => (
-            <Payslip key={p.staff.id} payroll={p} period={currentPeriod} />
+        {payrollData.map((p, index) => (
+            <Payslip key={`${p.staff.id}-${p.period}-${index}`} payroll={p} period={p.period} />
         ))}
       </div>
     </>
   );
 }
+
