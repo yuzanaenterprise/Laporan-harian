@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,7 +31,7 @@ import {
 
 import { staff, attendance, sales, payrollAdjustments, branches } from "@/lib/data";
 import type { Staff, Sale, Attendance, PayrollAdjustment } from "@/lib/types";
-import { Printer, FileText } from "lucide-react";
+import { Printer, FileText, Landmark } from "lucide-react";
 import { format, getMonth, getYear, parse } from "date-fns";
 import id from "date-fns/locale/id";
 import {
@@ -57,9 +58,33 @@ type PayrollData = {
 
 function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) {
     const formatCurrency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "BND" }).format(amount);
+    const [appName, setAppName] = useState("Kedai Keuangan");
+    const [appLogo, setAppLogo] = useState("");
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+        const storedName = localStorage.getItem("appName");
+        const storedLogo = localStorage.getItem("appLogo");
+        if (storedName) setAppName(storedName);
+        if (storedLogo) setAppLogo(storedLogo);
+    }, []);
+
     
     return (
         <div className="payslip-card mb-4 p-6 border rounded-lg break-inside-avoid">
+            {isClient && (
+                 <div className="flex items-center justify-center gap-2 mb-4 text-center">
+                    {appLogo ? (
+                        <Image src={appLogo} alt="App Logo" width={32} height={32} className="rounded-md" />
+                    ) : (
+                        <Landmark className="text-primary" size={32} />
+                    )}
+                    <h2 className="font-headline text-2xl font-bold text-primary">
+                        {appName}
+                    </h2>
+                </div>
+            )}
             <div className="text-center">
                 <h3 className="font-headline text-xl font-bold">Slip Gaji Karyawan</h3>
                 <p className="text-muted-foreground text-sm">
@@ -231,7 +256,7 @@ export default function PayrollPage() {
                     .map(s => s.href ? `<link rel="stylesheet" href="${s.href}">` : '')
                     .join('');
                 printWindow.document.write(styles);
-                 printWindow.document.write(`<style>@media print {@page { size: A4; margin: 1cm; } body { background-color: white !important; color: black !important; } .payslip-card { page-break-inside: avoid; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; font-size: 10px; width: 100%; box-sizing: border-box; } .payslip-card h3 { font-size: 14px; } .payslip-card .text-lg { font-size: 12px; }}</style>`);
+                 printWindow.document.write(`<style>@media print {@page { size: A5; margin: 1cm; } body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .payslip-card { page-break-inside: avoid; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; font-size: 10px; width: 100%; box-sizing: border-box; } .payslip-card h3 { font-size: 14px; } .payslip-card .text-lg { font-size: 12px; }}</style>`);
                 printWindow.document.write('</head><body>');
                 printWindow.document.write(printContent.innerHTML);
                 printWindow.document.write('</body></html>');
@@ -359,3 +384,5 @@ export default function PayrollPage() {
     </>
   );
 }
+
+    

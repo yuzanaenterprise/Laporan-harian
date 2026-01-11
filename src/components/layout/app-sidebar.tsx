@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -146,18 +147,18 @@ export function AppSidebar() {
                 <CollapsibleContent>
                     <SidebarMenuSub>
                         <SidebarMenuSubItem>
-                            <Link href="/reports">
-                                 <SidebarMenuSubButton isActive={isActive("/reports", true)}>
+                            <SidebarMenuSubButton asChild isActive={isActive("/reports", true)}>
+                                <Link href="/reports">
                                     Laba Rugi
-                                </SidebarMenuSubButton>
-                            </Link>
+                                </Link>
+                            </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                          <SidebarMenuSubItem>
-                            <Link href="/reports/expenses">
-                                 <SidebarMenuSubButton isActive={isActive("/reports/expenses")}>
+                             <SidebarMenuSubButton asChild isActive={isActive("/reports/expenses")}>
+                                <Link href="/reports/expenses">
                                     Pengeluaran
-                                </SidebarMenuSubButton>
-                            </Link>
+                                 </Link>
+                            </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                     </SidebarMenuSub>
                 </CollapsibleContent>
@@ -208,3 +209,5 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+
+    
