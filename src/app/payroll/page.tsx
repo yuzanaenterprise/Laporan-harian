@@ -48,10 +48,10 @@ function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) 
     const formatCurrency = (amount: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "BND" }).format(amount);
     
     return (
-        <div className="payslip-card mb-8 p-6 border rounded-lg break-inside-avoid">
-            <div className="text-center print-header">
-                <h3 className="font-headline text-2xl font-bold">Slip Gaji Karyawan</h3>
-                <p className="text-muted-foreground">
+        <div className="payslip-card mb-4 p-6 border rounded-lg break-inside-avoid">
+            <div className="text-center">
+                <h3 className="font-headline text-xl font-bold">Slip Gaji Karyawan</h3>
+                <p className="text-muted-foreground text-sm">
                     Periode: {period}
                 </p>
             </div>
@@ -242,8 +242,7 @@ export default function PayrollPage() {
             {selectedPayroll && (
                 <>
                 <DialogHeader className="print-header hidden">
-                    <DialogTitle className="text-center font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
-                    <DialogDescription className="text-center">Periode: {currentPeriod}</DialogDescription>
+                    <DialogTitle>Slip Gaji</DialogTitle>
                 </DialogHeader>
                 <Payslip payroll={selectedPayroll} period={currentPeriod} />
                 <DialogFooter className="mt-6 no-print">
@@ -255,7 +254,7 @@ export default function PayrollPage() {
         </DialogContent>
       </Dialog>
 
-      <div className="hidden print:block">
+      <div className="hidden print-only print-grid">
         {payrollData.map(p => (
             <Payslip key={p.staff.id} payroll={p} period={currentPeriod} />
         ))}
