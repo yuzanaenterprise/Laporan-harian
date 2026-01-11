@@ -25,7 +25,8 @@ import {
   Landmark,
   FileText,
   Clock,
-  ChevronDown
+  ChevronDown,
+  BookCopy,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -40,6 +41,8 @@ export function AppSidebar() {
   const [appName, setAppName] = useState("Kedai Keuangan");
   const [appLogo, setAppLogo] = useState("");
   const [isReportsOpen, setIsReportsOpen] = useState(isActive("/reports", false));
+  const [isNewReportsOpen, setIsNewReportsOpen] = useState(false);
+
 
   useEffect(() => {
     const storedName = localStorage.getItem("appName");
@@ -137,9 +140,9 @@ export function AppSidebar() {
              <Collapsible open={isReportsOpen} onOpenChange={setIsReportsOpen}>
                 <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
-                         <SidebarMenuButton tooltip="Reports" isActive={isActive("/reports", false)}>
+                         <SidebarMenuButton tooltip="Laporan Keuangan" isActive={isActive("/reports", false)}>
                             <TrendingUp />
-                            Laporan
+                            Laporan Keuangan
                             <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", isReportsOpen && "rotate-180")} />
                         </SidebarMenuButton>
                     </CollapsibleTrigger>
@@ -147,14 +150,14 @@ export function AppSidebar() {
                 <CollapsibleContent>
                     <SidebarMenuSub>
                         <SidebarMenuSubItem>
-                            <SidebarMenuSubButton asChild isActive={isActive("/reports", true)}>
+                            <SidebarMenuSubButton href="/reports" asChild isActive={isActive("/reports", true)}>
                                 <Link href="/reports">
                                     Laba Rugi
                                 </Link>
                             </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                          <SidebarMenuSubItem>
-                             <SidebarMenuSubButton asChild isActive={isActive("/reports/expenses")}>
+                             <SidebarMenuSubButton href="/reports/expenses" asChild isActive={isActive("/reports/expenses")}>
                                 <Link href="/reports/expenses">
                                     Pengeluaran
                                  </Link>
@@ -163,6 +166,54 @@ export function AppSidebar() {
                     </SidebarMenuSub>
                 </CollapsibleContent>
             </Collapsible>
+            
+            <Collapsible open={isNewReportsOpen} onOpenChange={setIsNewReportsOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                         <SidebarMenuButton tooltip="Laporan Lainnya">
+                            <BookCopy />
+                            Laporan Lainnya
+                            <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", isNewReportsOpen && "rotate-180")} />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent>
+                    <SidebarMenuSub>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Kas Harian</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Omset Harian</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Rekap Mingguan</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Omset Bulanan</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Arus Kas Bulanan</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Neraca</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Konsolidasi</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                         <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Dashboard Eksekutif</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Audit Internal</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Tahunan</Link></SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+            </Collapsible>
+
+
              <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
@@ -183,7 +234,7 @@ export function AppSidebar() {
               >
                 <Link href="/payroll">
                   <FileText />
-                  Penggajian
+                  Rekap Gaji
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -209,5 +260,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-
-    
