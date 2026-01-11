@@ -183,9 +183,9 @@ export default function PayrollPage() {
         const staffToProcess = selectedStaff === 'all' ? staff : staff.filter(s => s.id === selectedStaff);
 
         if (selectedMonth === 'all') { // Yearly calculation
-            return staffToProcess.map(staffMember => {
+            return staffToProcess.flatMap(staffMember => {
                 let yearlyData: Omit<PayrollData, 'staff' | 'period'> = { baseSalary: 0, commission: 0, overtimePay: 0, totalBonus: 0, totalDeduction: 0, netPay: 0 };
-                for (let m = 0; m < 12; m++) {
+                 for (let m = 0; m < 12; m++) {
                     const monthlyData = calculatePayroll(staffMember, m, year);
                     yearlyData.baseSalary += monthlyData.baseSalary;
                     yearlyData.commission += monthlyData.commission;
@@ -194,7 +194,10 @@ export default function PayrollPage() {
                     yearlyData.totalDeduction += monthlyData.totalDeduction;
                     yearlyData.netPay += monthlyData.netPay;
                 }
-                return { ...yearlyData, staff: staffMember, period: `Tahun ${year}` };
+                if (yearlyData.baseSalary === 0 && yearlyData.commission === 0 && yearlyData.overtimePay === 0 && yearlyData.totalBonus === 0 && yearlyData.totalDeduction === 0) {
+                    return [];
+                }
+                return [{ ...yearlyData, staff: staffMember, period: `Tahun ${year}` }];
             });
         } else { // Monthly calculation
             const month = parseInt(selectedMonth);
@@ -228,7 +231,7 @@ export default function PayrollPage() {
                     .map(s => s.href ? `<link rel="stylesheet" href="${s.href}">` : '')
                     .join('');
                 printWindow.document.write(styles);
-                printWindow.document.write('<style>.payslip-card { page-break-inside: avoid; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; font-size: 10px; width: 100%; box-sizing: border-box; } .payslip-card h3 { font-size: 14px; } .payslip-card .text-lg { font-size: 12px; } </style>');
+                 printWindow.document.write(`<style>@media print {@page { size: A4; margin: 1cm; } body { background-color: white !important; color: black !important; } .payslip-card { page-break-inside: avoid; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem; font-size: 10px; width: 100%; box-sizing: border-box; } .payslip-card h3 { font-size: 14px; } .payslip-card .text-lg { font-size: 12px; }}</style>`);
                 printWindow.document.write('</head><body>');
                 printWindow.document.write(printContent.innerHTML);
                 printWindow.document.write('</body></html>');
@@ -245,7 +248,7 @@ export default function PayrollPage() {
 
   return (
     <>
-      <div className="print:hidden">
+      <div className="no-print">
         <PageHeader
             title="Penggajian Karyawan"
             description={`Daftar Gaji untuk Periode ${periodString}`}
@@ -356,4 +359,3 @@ export default function PayrollPage() {
     </>
   );
 }
-
