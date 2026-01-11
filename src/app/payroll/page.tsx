@@ -51,12 +51,12 @@ function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) 
     
     return (
         <div className="payslip-card mb-8 p-6 border rounded-lg break-inside-avoid">
-            <DialogHeader className="text-center print-header">
-                <DialogTitle className="font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
-                <DialogDescription>
+            <div className="text-center print-header">
+                <h3 className="font-headline text-2xl font-bold">Slip Gaji Karyawan</h3>
+                <p className="text-muted-foreground">
                     Periode: {period}
-                </DialogDescription>
-            </DialogHeader>
+                </p>
+            </div>
             <div className="my-4">
                 <div className="flex justify-between py-2 border-b">
                     <span className="text-muted-foreground">Nama Karyawan</span>
@@ -242,6 +242,10 @@ export default function PayrollPage() {
         <DialogContent className="sm:max-w-md print-area">
             {selectedPayroll && (
                 <>
+                <DialogHeader>
+                    <DialogTitle className="text-center font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
+                    <DialogDescription className="text-center">Periode: {currentPeriod}</DialogDescription>
+                </DialogHeader>
                 <Payslip payroll={selectedPayroll} period={currentPeriod} />
                 <DialogFooter className="mt-6 no-print">
                     <Button type="button" variant="outline" onClick={() => setIsPayslipOpen(false)}>Tutup</Button>
