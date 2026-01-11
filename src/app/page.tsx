@@ -1,3 +1,5 @@
+"use client";
+
 import {
   DollarSign,
   Receipt,
@@ -11,12 +13,27 @@ import { sales, expenses } from "@/lib/data";
 import { SalesChart } from "@/components/dashboard/sales-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { DailyAnalysis } from "@/components/dashboard/daily-analysis";
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
-  const totalSales = sales.reduce((sum, sale) => sum + sale.total, 0);
-  const totalExpenses = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const netProfit = totalSales - totalExpenses;
-  const totalTransactions = sales.length + expenses.length;
+  const [totalSales, setTotalSales] = useState(0);
+  const [totalExpenses, setTotalExpenses] = useState(0);
+  const [netProfit, setNetProfit] = useState(0);
+  const [totalTransactions, setTotalTransactions] = useState(0);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    const salesTotal = sales.reduce((sum, sale) => sum + sale.total, 0);
+    const expensesTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+    const net = salesTotal - expensesTotal;
+    const transactions = sales.length + expenses.length;
+
+    setTotalSales(salesTotal);
+    setTotalExpenses(expensesTotal);
+    setNetProfit(net);
+    setTotalTransactions(transactions);
+  }, []);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
@@ -24,6 +41,10 @@ export default function DashboardPage() {
       currency: "BND",
     }).format(amount);
   };
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>

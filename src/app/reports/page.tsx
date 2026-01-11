@@ -19,7 +19,7 @@ import {
 import { sales, expenses, branches } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Printer } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { DollarSign, Receipt, TrendingUp } from "lucide-react";
 
@@ -31,7 +31,6 @@ type ReportData = {
   netProfit: number;
 };
 
-// Simple aggregation for the current month
 const generateReport = (): ReportData[] => {
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
@@ -64,12 +63,19 @@ const generateReport = (): ReportData[] => {
   });
 };
 
-const reportData = generateReport();
-const monthName = new Date().toLocaleString("default", { month: "long" });
-const year = new Date().getFullYear();
 
 export default function ReportsPage() {
   const componentRef = useRef(null);
+  const [reportData, setReportData] = useState<ReportData[]>([]);
+  const [monthName, setMonthName] = useState('');
+  const [year, setYear] = useState(0);
+
+  useEffect(() => {
+    const data = generateReport();
+    setReportData(data);
+    setMonthName(new Date().toLocaleString("default", { month: "long" }));
+    setYear(new Date().getFullYear());
+  }, []);
 
   const handlePrint = () => {
     window.print();
@@ -84,6 +90,10 @@ export default function ReportsPage() {
   const totalSales = reportData.reduce((sum, data) => sum + data.totalSales, 0);
   const totalExpenses = reportData.reduce((sum, data) => sum + data.totalExpenses, 0);
   const totalNetProfit = totalSales - totalExpenses;
+
+  if (reportData.length === 0) {
+    return null; // or a loading spinner
+  }
 
   return (
     <>
