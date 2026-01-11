@@ -32,6 +32,8 @@ export type Staff = {
   branchId: string;
   scheme: 'Gaji' | 'Komisi' | 'Campuran';
   avatarUrl: string;
+  gaji?: number;
+  komisi?: number;
 };
 
 export type Sale = {

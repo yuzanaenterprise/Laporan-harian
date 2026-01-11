@@ -234,6 +234,30 @@ export default function SettingsPage() {
                 </SelectContent>
               </Select>
             </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="gaji" className="text-right">
+                Gaji (BND)
+              </Label>
+              <Input
+                id="gaji"
+                type="number"
+                defaultValue={selectedStaff?.gaji}
+                className="col-span-3"
+                placeholder="cth: 1500"
+              />
+            </div>
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="komisi" className="text-right">
+                Komisi (%)
+              </Label>
+              <Input
+                id="komisi"
+                type="number"
+                defaultValue={selectedStaff?.komisi}
+                className="col-span-3"
+                placeholder="cth: 50"
+              />
+            </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="avatarUrl" className="text-right">
                 URL Avatar
@@ -254,5 +278,3 @@ export default function SettingsPage() {
     </>
   );
 }
-
-    

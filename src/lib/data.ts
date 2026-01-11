@@ -43,11 +43,11 @@ export const expenseCategories: ExpenseCategory[] = [
 ];
 
 export const staff: Staff[] = [
-  { id: 'ST01', name: 'Ahmad', branchId: 'C01', scheme: 'Gaji', avatarUrl: 'https://picsum.photos/seed/staff1/100/100' },
-  { id: 'ST02', name: 'Budi', branchId: 'C01', scheme: 'Komisi', avatarUrl: 'https://picsum.photos/seed/staff2/100/100' },
-  { id: 'ST03', name: 'Citra', branchId: 'C02', scheme: 'Campuran', avatarUrl: 'https://picsum.photos/seed/staff3/100/100' },
-  { id: 'ST04', name: 'Dewi', branchId: 'C02', scheme: 'Gaji', avatarUrl: 'https://picsum.photos/seed/staff4/100/100' },
-  { id: 'ST05', name: 'Eka', branchId: 'C03', scheme: 'Komisi', avatarUrl: 'https://picsum.photos/seed/staff5/100/100' },
+  { id: 'ST01', name: 'Ahmad', branchId: 'C01', scheme: 'Gaji', avatarUrl: 'https://picsum.photos/seed/staff1/100/100', gaji: 1500, komisi: 0 },
+  { id: 'ST02', name: 'Budi', branchId: 'C01', scheme: 'Komisi', avatarUrl: 'https://picsum.photos/seed/staff2/100/100', gaji: 0, komisi: 50 },
+  { id: 'ST03', name: 'Citra', branchId: 'C02', scheme: 'Campuran', avatarUrl: 'https://picsum.photos/seed/staff3/100/100', gaji: 800, komisi: 20 },
+  { id: 'ST04', name: 'Dewi', branchId: 'C02', scheme: 'Gaji', avatarUrl: 'https://picsum.photos/seed/staff4/100/100', gaji: 1400, komisi: 0 },
+  { id: 'ST05', name: 'Eka', branchId: 'C03', scheme: 'Komisi', avatarUrl: 'https://picsum.photos/seed/staff5/100/100', gaji: 0, komisi: 55 },
 ];
 
 // Generate dynamic sales data for the last 30 days
