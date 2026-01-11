@@ -1,3 +1,4 @@
+
 "use client";
 
 import { PageHeader } from "@/components/page-header";
@@ -65,7 +66,7 @@ const generateReport = (): ReportData[] => {
 
 
 export default function ReportsPage() {
-  const componentRef = useRef(null);
+  const printAreaRef = useRef(null);
   const [reportData, setReportData] = useState<ReportData[]>([]);
   const [monthName, setMonthName] = useState('');
   const [year, setYear] = useState(0);
@@ -77,8 +78,59 @@ export default function ReportsPage() {
     setYear(new Date().getFullYear());
   }, []);
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = (branchId: string | null = null) => {
+    const printContent = (printAreaRef.current! as HTMLDivElement).cloneNode(true) as HTMLDivElement;
+    
+    // Hide all rows initially
+    printContent.querySelectorAll('[data-branch-row]').forEach(row => {
+      (row as HTMLElement).style.display = 'none';
+    });
+
+    if (branchId) {
+        // Show only the selected branch row
+        const rowToShow = printContent.querySelector(`[data-branch-row="${branchId}"]`);
+        if(rowToShow) {
+            (rowToShow as HTMLElement).style.display = 'table-row';
+        }
+        // Hide the total summary card
+        const totalSummaryCard = printContent.querySelector('[data-total-summary]');
+        if (totalSummaryCard) {
+            (totalSummaryCard as HTMLElement).style.display = 'none';
+        }
+    } else {
+        // Show all rows if printing the full report
+        printContent.querySelectorAll('[data-branch-row]').forEach(row => {
+          (row as HTMLElement).style.display = 'table-row';
+        });
+        // Show the total summary card
+         const totalSummaryCard = printContent.querySelector('[data-total-summary]');
+        if (totalSummaryCard) {
+            (totalSummaryCard as HTMLElement).style.display = 'block';
+        }
+    }
+
+    const printWindow = window.open('', '', 'height=800,width=1000');
+    if (printWindow) {
+        printWindow.document.write('<html><head><title>Cetak Laporan</title>');
+        const styles = Array.from(document.styleSheets)
+            .map(s => s.href ? `<link rel="stylesheet" href="${s.href}">` : '')
+            .join('');
+        printWindow.document.write(styles);
+        printWindow.document.write(`<style>
+            body { margin: 20px; }
+            .no-print { display: none !important; }
+            .print-area .card { border: 1px solid #e2e8f0; box-shadow: none; }
+        </style>`);
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(printContent.innerHTML);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => {
+            printWindow.print();
+            printWindow.close();
+        }, 250);
+    }
   };
 
   const formatCurrency = (amount: number) =>
@@ -101,18 +153,18 @@ export default function ReportsPage() {
         title="Laporan Keuangan"
         description="Ringkasan performa keuangan per cabang."
       >
-        <Button onClick={handlePrint} className="no-print">
+        <Button onClick={() => handlePrint()} className="no-print">
           <Printer className="mr-2" />
           Cetak Laporan
         </Button>
       </PageHeader>
-      <div ref={componentRef} className="print-area">
+      <div ref={printAreaRef} className="print-area">
         <div className="print-header hidden text-center mb-8">
            <h1 className="font-headline text-3xl font-bold">Kedai Keuangan</h1>
            <p className="text-muted-foreground">Laporan Laba Rugi</p>
            <p className="text-sm text-muted-foreground">{monthName} {year}</p>
         </div>
-        <Card className="mb-6">
+        <Card className="mb-6" data-total-summary>
             <CardHeader>
                 <CardTitle>Ringkasan Laba Rugi Total</CardTitle>
                 <CardDescription>
@@ -158,11 +210,12 @@ export default function ReportsPage() {
                   <TableHead className="text-right">Total Penjualan</TableHead>
                   <TableHead className="text-right">Total Pengeluaran</TableHead>
                   <TableHead className="text-right">Laba Bersih</TableHead>
+                  <TableHead className="text-right no-print">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {reportData.map((data) => (
-                  <TableRow key={data.branchId}>
+                  <TableRow key={data.branchId} data-branch-row={data.branchId}>
                     <TableCell className="font-medium">{data.branchName}</TableCell>
                     <TableCell className="text-right text-green-600">
                       {formatCurrency(data.totalSales)}
@@ -176,6 +229,12 @@ export default function ReportsPage() {
                       }`}
                     >
                       {formatCurrency(data.netProfit)}
+                    </TableCell>
+                    <TableCell className="text-right no-print">
+                      <Button variant="outline" size="sm" onClick={() => handlePrint(data.branchId)}>
+                        <Printer className="mr-2 h-4 w-4" />
+                        Cetak
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
