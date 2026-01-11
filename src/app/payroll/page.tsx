@@ -9,7 +9,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -28,11 +27,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 
-import { staff, attendance, sales, payrollAdjustments } from "@/lib/data";
+import { staff, attendance, sales, payrollAdjustments, branches } from "@/lib/data";
 import type { Staff, Sale, Attendance, PayrollAdjustment } from "@/lib/types";
 import { Printer, FileText } from "lucide-react";
-import { format, differenceInHours, getMonth, getYear } from "date-fns";
-import { cn } from "@/lib/utils";
+import { format, getMonth, getYear } from "date-fns";
 
 const OVERTIME_RATE = 2; // BND per hour
 
@@ -64,7 +62,7 @@ function Payslip({ payroll, period }: { payroll: PayrollData, period: string }) 
                 </div>
                 <div className="flex justify-between py-2 border-b">
                     <span className="text-muted-foreground">Cabang</span>
-                    <span className="font-medium">{staff.find(s => s.id === payroll.staff.id)?.name}</span>
+                    <span className="font-medium">{branches.find(b => b.id === payroll.staff.branchId)?.name}</span>
                 </div>
             </div>
             <div className="my-4">
@@ -134,9 +132,10 @@ export default function PayrollPage() {
         // Overtime
         let totalOvertimeHours = 0;
         staffAttendance.forEach(att => {
+            if (!att.checkIn || !att.checkOut) return;
             const normalWorkStart = 9;
             const normalWorkEnd = 21;
-            const checkInHour = new Date(att.checkIn).getHours();
+            const checkInHour = new Date(att.checkIn).getHours() + (new Date(att.checkIn).getMinutes() / 60);
             const checkOutHour = new Date(att.checkOut).getHours() + (new Date(att.checkOut).getMinutes() / 60);
 
             if (checkInHour < normalWorkStart) {
@@ -242,7 +241,7 @@ export default function PayrollPage() {
         <DialogContent className="sm:max-w-md print-area">
             {selectedPayroll && (
                 <>
-                <DialogHeader>
+                <DialogHeader className="print-header hidden">
                     <DialogTitle className="text-center font-headline text-2xl font-bold">Slip Gaji Karyawan</DialogTitle>
                     <DialogDescription className="text-center">Periode: {currentPeriod}</DialogDescription>
                 </DialogHeader>
