@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 type PageHeaderProps = {
   title: string;
@@ -20,10 +21,13 @@ export function PageHeader({
         className
       )}
     >
-      <div className="grid gap-1">
-        <h1 className="font-headline text-3xl md:text-4xl font-bold tracking-tight">
-          {title}
-        </h1>
+      <div className="grid gap-1.5">
+        <div className="flex items-center gap-2">
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="font-headline text-3xl md:text-4xl font-bold tracking-tight">
+                {title}
+            </h1>
+        </div>
         {description && (
           <p className="text-muted-foreground">{description}</p>
         )}
