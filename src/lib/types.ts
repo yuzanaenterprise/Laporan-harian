@@ -79,3 +79,19 @@ export type CashMovement = {
   description: string;
   pic: string;
 };
+
+export type Attendance = {
+  id: string;
+  staffId: string;
+  checkIn: string; // ISO 8601 format
+  checkOut: string; // ISO 8601 format
+};
+
+export type PayrollAdjustment = {
+  id: string;
+  staffId: string;
+  period: string; // YYYY-MM
+  type: 'bonus' | 'deduction';
+  description: string;
+  amount: number;
+}

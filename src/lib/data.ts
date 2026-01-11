@@ -1,4 +1,4 @@
-import type { Branch, PaymentMethod, Account, Service, ExpenseCategory, Staff, Sale, Expense, CashMovement } from './types';
+import type { Branch, PaymentMethod, Account, Service, ExpenseCategory, Staff, Sale, Expense, CashMovement, Attendance, PayrollAdjustment } from './types';
 import placeholderData from './placeholder-images.json';
 
 export const branches: Branch[] = [
@@ -65,3 +65,7 @@ export const cashMovements: CashMovement[] = placeholderData.cashMovements.map((
     ...m,
     date: new Date(new Date().setDate(new Date().getDate() - m.daysAgo)).toISOString().split('T')[0],
 }));
+
+export const attendance: Attendance[] = placeholderData.attendance;
+
+export const payrollAdjustments: PayrollAdjustment[] = placeholderData.payrollAdjustments;

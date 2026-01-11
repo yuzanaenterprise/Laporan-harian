@@ -271,5 +271,55 @@
       "description": "Tarik tunai operasional",
       "pic": "Citra"
     }
+  ],
+  "attendance": [
+    {
+      "id": "ATT-1",
+      "staffId": "ST01",
+      "checkIn": "2024-07-28T08:50:00Z",
+      "checkOut": "2024-07-28T21:05:00Z"
+    },
+    {
+      "id": "ATT-2",
+      "staffId": "ST02",
+      "checkIn": "2024-07-28T09:00:00Z",
+      "checkOut": "2024-07-28T22:30:00Z"
+    },
+    {
+      "id": "ATT-3",
+      "staffId": "ST03",
+      "checkIn": "2024-07-28T09:15:00Z",
+      "checkOut": "2024-07-28T21:00:00Z"
+    },
+    {
+      "id": "ATT-4",
+      "staffId": "ST04",
+      "checkIn": "2024-07-27T08:55:00Z",
+      "checkOut": "2024-07-27T23:00:00Z"
+    },
+    {
+      "id": "ATT-5",
+      "staffId": "ST05",
+      "checkIn": "2024-07-27T09:00:00Z",
+      "checkOut": "2024-07-27T21:00:00Z"
+    }
+  ],
+  "payrollAdjustments": [
+    {
+      "id": "ADJ-1",
+      "staffId": "ST01",
+      "period": "2024-07",
+      "type": "bonus",
+      "description": "Bonus Kinerja Terbaik",
+      "amount": 100
+    },
+    {
+      "id": "ADJ-2",
+      "staffId": "ST03",
+      "period": "2024-07",
+      "type": "deduction",
+      "description": "Potongan Keterlambatan",
+      "amount": 25
+    }
   ]
 }
