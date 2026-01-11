@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/page-header";
 import { sales, expenses } from "@/lib/data";
 import { SalesChart } from "@/components/dashboard/sales-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
-import { DailyAnalysis } from "@/components/dashboard/daily-analysis";
 import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
@@ -79,13 +78,8 @@ export default function DashboardPage() {
           icon={Banknote}
         />
       </div>
-      <div className="grid gap-6 mt-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-            <SalesChart />
-        </div>
-        <div className="lg:col-span-1">
-          <DailyAnalysis />
-        </div>
+      <div className="grid gap-6 mt-6">
+        <SalesChart />
       </div>
       <div className="mt-6">
         <RecentTransactions />
