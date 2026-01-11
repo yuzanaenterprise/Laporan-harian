@@ -10,6 +10,9 @@ import {
   SidebarMenuButton,
   SidebarGroup,
   SidebarGroupLabel,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
@@ -21,17 +24,21 @@ import {
   Landmark,
   FileText,
   Clock,
+  ChevronDown
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const isActive = (path: string) => pathname === path;
+  const isActive = (path: string, exact = true) => exact ? pathname === path : pathname.startsWith(path);
   const [appName, setAppName] = useState("Kedai Keuangan");
   const [appLogo, setAppLogo] = useState("");
+  const [isReportsOpen, setIsReportsOpen] = useState(isActive("/reports", false));
 
   useEffect(() => {
     const storedName = localStorage.getItem("appName");
@@ -126,18 +133,35 @@ export function AppSidebar() {
 
            <SidebarGroup>
             <SidebarGroupLabel>Laporan & Gaji</SidebarGroupLabel>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={isActive("/reports")}
-                tooltip="Reports"
-              >
-                <Link href="/reports">
-                  <TrendingUp />
-                  Laporan
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+             <Collapsible open={isReportsOpen} onOpenChange={setIsReportsOpen}>
+                <SidebarMenuItem>
+                    <CollapsibleTrigger asChild>
+                         <SidebarMenuButton tooltip="Reports" isActive={isActive("/reports", false)}>
+                            <TrendingUp />
+                            Laporan
+                            <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", isReportsOpen && "rotate-180")} />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent>
+                    <SidebarMenuSub>
+                        <SidebarMenuSubItem>
+                            <Link href="/reports">
+                                 <SidebarMenuSubButton isActive={isActive("/reports", true)}>
+                                    Laba Rugi
+                                </SidebarMenuSubButton>
+                            </Link>
+                        </SidebarMenuSubItem>
+                         <SidebarMenuSubItem>
+                            <Link href="/reports/expenses">
+                                 <SidebarMenuSubButton isActive={isActive("/reports/expenses")}>
+                                    Pengeluaran
+                                </SidebarMenuSubButton>
+                            </Link>
+                        </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                </CollapsibleContent>
+            </Collapsible>
              <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
