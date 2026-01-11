@@ -38,6 +38,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { format } from "date-fns";
 
 export default function TransfersPage() {
   const formatCurrency = (amount: number) =>
@@ -154,7 +155,7 @@ export default function TransfersPage() {
               {cashMovements.map((movement) => (
                 <TableRow key={movement.id}>
                   <TableCell>
-                    {new Date(movement.date).toLocaleDateString()}
+                    {format(new Date(movement.date), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
                     {branches.find((b) => b.id === movement.branchId)?.name}

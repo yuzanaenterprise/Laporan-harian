@@ -49,6 +49,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Expense } from "@/lib/types";
+import { format } from "date-fns";
 
 export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
@@ -128,7 +129,7 @@ export default function ExpensesPage() {
               {expenses.map((expense) => (
                 <TableRow key={expense.id}>
                   <TableCell>
-                    {new Date(expense.date).toLocaleDateString()}
+                    {format(new Date(expense.date), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
                     {branches.find((b) => b.id === expense.branchId)?.name}

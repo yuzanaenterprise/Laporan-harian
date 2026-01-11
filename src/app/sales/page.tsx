@@ -48,6 +48,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Sale } from "@/lib/types";
+import { format } from "date-fns";
 
 export default function SalesPage() {
   const [sales, setSales] = useState<Sale[]>(initialSales);
@@ -127,7 +128,7 @@ export default function SalesPage() {
               {sales.map((sale) => (
                 <TableRow key={sale.id}>
                   <TableCell>
-                    {new Date(sale.date).toLocaleDateString()}
+                    {format(new Date(sale.date), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell className="font-medium">
                     {sale.invoiceNumber}

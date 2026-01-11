@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { sales, expenses, branches, services } from "@/lib/data";
+import { format } from "date-fns";
 
 type Transaction = {
   id: string;
@@ -73,7 +74,7 @@ export function RecentTransactions() {
               <TableRow key={transaction.id}>
                 <TableCell>{transaction.branch}</TableCell>
                 <TableCell className="font-medium">{transaction.description}</TableCell>
-                <TableCell>{new Date(transaction.date).toLocaleDateString()}</TableCell>
+                <TableCell>{format(new Date(transaction.date), "dd/MM/yyyy")}</TableCell>
                 <TableCell>
                   <Badge variant={transaction.type === 'Sale' ? 'default' : 'destructive'} className={transaction.type === 'Sale' ? 'bg-green-500/20 text-green-700 border-green-500/30' : 'bg-red-500/20 text-red-700 border-red-500/30'}>
                     {transaction.type}
