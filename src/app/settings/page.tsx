@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -26,7 +27,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
@@ -39,11 +39,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Edit } from "lucide-react";
-import type { Staff } from "@/lib/types";
+import type { Staff, Service, ExpenseCategory } from "@/lib/types";
 
 export default function SettingsPage() {
   const [isStaffDialogOpen, setIsStaffDialogOpen] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
+
+  const [isServiceDialogOpen, setIsServiceDialogOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
+
+  const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<ExpenseCategory | null>(null);
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", {
@@ -61,11 +67,45 @@ export default function SettingsPage() {
     setIsStaffDialogOpen(true);
   };
 
-  const handleDialogClose = (open: boolean) => {
+  const handleStaffDialogClose = (open: boolean) => {
     if (!open) {
       setSelectedStaff(null);
     }
     setIsStaffDialogOpen(open);
+  };
+  
+  const handleEditService = (service: Service) => {
+    setSelectedService(service);
+    setIsServiceDialogOpen(true);
+  };
+
+  const handleAddNewService = () => {
+    setSelectedService(null);
+    setIsServiceDialogOpen(true);
+  };
+
+  const handleServiceDialogClose = (open: boolean) => {
+    if (!open) {
+      setSelectedService(null);
+    }
+    setIsServiceDialogOpen(open);
+  };
+
+  const handleEditCategory = (category: ExpenseCategory) => {
+    setSelectedCategory(category);
+    setIsCategoryDialogOpen(true);
+  };
+
+  const handleAddNewCategory = () => {
+    setSelectedCategory(null);
+    setIsCategoryDialogOpen(true);
+  };
+
+  const handleCategoryDialogClose = (open: boolean) => {
+    if (!open) {
+      setSelectedCategory(null);
+    }
+    setIsCategoryDialogOpen(open);
   };
 
   return (
@@ -76,8 +116,12 @@ export default function SettingsPage() {
       />
       <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Daftar Layanan</CardTitle>
+            <Button onClick={handleAddNewService} size="sm">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Tambah Layanan
+            </Button>
           </CardHeader>
           <CardContent>
             <Table>
@@ -86,6 +130,7 @@ export default function SettingsPage() {
                   <TableHead>Nama Layanan</TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead className="text-right">Harga</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -98,6 +143,15 @@ export default function SettingsPage() {
                     <TableCell className="text-right">
                       {formatCurrency(service.defaultPrice)}
                     </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEditService(service)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -105,20 +159,34 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Kategori Pengeluaran</CardTitle>
+             <Button onClick={handleAddNewCategory} size="sm">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Tambah Kategori
+            </Button>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Nama Kategori</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {expenseCategories.map((cat) => (
                   <TableRow key={cat.id}>
                     <TableCell className="font-medium">{cat.name}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEditCategory(cat)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -179,7 +247,7 @@ export default function SettingsPage() {
         </Card>
       </div>
 
-      <Dialog open={isStaffDialogOpen} onOpenChange={handleDialogClose}>
+      <Dialog open={isStaffDialogOpen} onOpenChange={handleStaffDialogClose}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>
@@ -275,6 +343,96 @@ export default function SettingsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      <Dialog open={isServiceDialogOpen} onOpenChange={handleServiceDialogClose}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedService ? "Edit Layanan" : "Tambah Layanan Baru"}
+            </DialogTitle>
+            <DialogDescription>
+               Isi detail di bawah ini untuk{" "}
+              {selectedService ? "memperbarui" : "menambahkan"} layanan.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="service-name" className="text-right">
+                Nama Layanan
+              </Label>
+              <Input
+                id="service-name"
+                defaultValue={selectedService?.name}
+                className="col-span-3"
+                placeholder="Nama layanan"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="service-category" className="text-right">
+                Kategori
+              </Label>
+              <Select defaultValue={selectedService?.category}>
+                <SelectTrigger className="col-span-3">
+                  <SelectValue placeholder="Pilih kategori" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Urut">Urut</SelectItem>
+                  <SelectItem value="Bekam">Bekam</SelectItem>
+                  <SelectItem value="Paket">Paket</SelectItem>
+                  <SelectItem value="Lainnya">Lainnya</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="service-price" className="text-right">
+                Harga (BND)
+              </Label>
+              <Input
+                id="service-price"
+                type="number"
+                defaultValue={selectedService?.defaultPrice}
+                className="col-span-3"
+                placeholder="0.00"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="submit">Simpan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isCategoryDialogOpen} onOpenChange={handleCategoryDialogClose}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedCategory ? "Edit Kategori" : "Tambah Kategori Baru"}
+            </DialogTitle>
+            <DialogDescription>
+              Isi detail di bawah ini untuk{" "}
+              {selectedCategory ? "memperbarui" : "menambahkan"} kategori pengeluaran.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="category-name" className="text-right">
+                Nama Kategori
+              </Label>
+              <Input
+                id="category-name"
+                defaultValue={selectedCategory?.name}
+                className="col-span-3"
+                placeholder="Nama kategori"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="submit">Simpan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
+
+    
