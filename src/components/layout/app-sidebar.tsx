@@ -22,18 +22,49 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const isActive = (path: string) => pathname === path;
+  const [appName, setAppName] = useState("Kedai Keuangan");
+  const [appLogo, setAppLogo] = useState("");
+
+  useEffect(() => {
+    const storedName = localStorage.getItem("appName");
+    const storedLogo = localStorage.getItem("appLogo");
+    if (storedName) {
+      setAppName(storedName);
+    }
+    if (storedLogo) {
+      setAppLogo(storedLogo);
+    }
+
+    const handleStorageChange = () => {
+      const updatedName = localStorage.getItem("appName");
+      const updatedLogo = localStorage.getItem("appLogo");
+      if (updatedName) setAppName(updatedName);
+      if (updatedLogo) setAppLogo(updatedLogo);
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+        window.removeEventListener('storage', handleStorageChange);
+    }
+  }, []);
 
   return (
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <Landmark className="text-primary" size={28} />
+          {appLogo ? (
+            <Image src={appLogo} alt="App Logo" width={28} height={28} className="rounded-md" />
+          ) : (
+            <Landmark className="text-primary" size={28} />
+          )}
           <h1 className="font-headline text-2xl font-bold text-primary">
-            Kedai Keuangan
+            {appName}
           </h1>
         </div>
       </SidebarHeader>

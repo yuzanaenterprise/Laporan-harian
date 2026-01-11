@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PageHeader } from "@/components/page-header";
 import {
   Card,
@@ -9,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -27,7 +27,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
+  DialogFooter as DialogFormFooter,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -40,8 +40,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircle, Edit } from "lucide-react";
 import type { Staff, Service, ExpenseCategory, Branch } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
+  const { toast } = useToast();
+
   const [isStaffDialogOpen, setIsStaffDialogOpen] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
 
@@ -53,6 +56,28 @@ export default function SettingsPage() {
 
   const [isBranchDialogOpen, setIsBranchDialogOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
+
+  const [appName, setAppName] = useState("Kedai Keuangan");
+  const [appLogo, setAppLogo] = useState("");
+
+  useEffect(() => {
+    const storedName = localStorage.getItem("appName");
+    const storedLogo = localStorage.getItem("appLogo");
+    if (storedName) setAppName(storedName);
+    if (storedLogo) setAppLogo(storedLogo);
+  }, []);
+
+
+  const handleGeneralSettingsSave = () => {
+    localStorage.setItem("appName", appName);
+    localStorage.setItem("appLogo", appLogo);
+    toast({
+      title: "Pengaturan Disimpan",
+      description: "Judul dan logo aplikasi telah diperbarui.",
+    });
+    // Dispatch a storage event to notify other components like the sidebar
+    window.dispatchEvent(new Event("storage"));
+  };
 
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", {
@@ -132,9 +157,49 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Pengaturan & Master Data"
-        description="Lihat data master yang digunakan di seluruh aplikasi."
+        description="Kelola data master dan pengaturan umum aplikasi."
       />
       <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Pengaturan Umum</CardTitle>
+            <CardDescription>
+              Ubah judul aplikasi dan logo yang ditampilkan di sidebar.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="app-name" className="text-right">
+                  Judul Aplikasi
+                </Label>
+                <Input
+                  id="app-name"
+                  value={appName}
+                  onChange={(e) => setAppName(e.target.value)}
+                  className="col-span-3"
+                  placeholder="Nama aplikasi"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="app-logo" className="text-right">
+                  URL Logo
+                </Label>
+                <Input
+                  id="app-logo"
+                  value={appLogo}
+                  onChange={(e) => setAppLogo(e.target.value)}
+                  className="col-span-3"
+                  placeholder="https://example.com/logo.png"
+                />
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="border-t px-6 py-4">
+            <Button onClick={handleGeneralSettingsSave}>Simpan Pengaturan</Button>
+          </CardFooter>
+        </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Daftar Cabang</CardTitle>
@@ -328,9 +393,9 @@ export default function SettingsPage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFormFooter>
             <Button type="submit">Simpan</Button>
-          </DialogFooter>
+          </DialogFormFooter>
         </DialogContent>
       </Dialog>
 
@@ -425,9 +490,9 @@ export default function SettingsPage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFormFooter>
             <Button type="submit">Simpan</Button>
-          </DialogFooter>
+          </DialogFormFooter>
         </DialogContent>
       </Dialog>
       
@@ -483,9 +548,9 @@ export default function SettingsPage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFormFooter>
             <Button type="submit">Simpan</Button>
-          </DialogFooter>
+          </DialogFormFooter>
         </DialogContent>
       </Dialog>
 
@@ -513,9 +578,9 @@ export default function SettingsPage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFormFooter>
             <Button type="submit">Simpan</Button>
-          </DialogFooter>
+          </DialogFormFooter>
         </DialogContent>
       </Dialog>
     </>
