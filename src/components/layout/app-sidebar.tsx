@@ -27,6 +27,7 @@ import {
   Clock,
   ChevronDown,
   BookCopy,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -159,7 +160,14 @@ export function AppSidebar() {
                          <SidebarMenuSubItem>
                              <SidebarMenuSubButton asChild isActive={isActive("/reports/expenses")}>
                                 <Link href="/reports/expenses">
-                                    Pengeluaran
+                                    Rincian Pengeluaran
+                                 </Link>
+                            </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                             <SidebarMenuSubButton asChild isActive={isActive("/reports/petty-cash")}>
+                                <Link href="/reports/petty-cash">
+                                    Laporan Kas Kecil
                                  </Link>
                             </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
