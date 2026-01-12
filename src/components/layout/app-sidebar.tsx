@@ -150,14 +150,14 @@ export function AppSidebar() {
                 <CollapsibleContent>
                     <SidebarMenuSub>
                         <SidebarMenuSubItem>
-                            <SidebarMenuSubButton href="/reports" asChild isActive={isActive("/reports", true)}>
+                            <SidebarMenuSubButton asChild isActive={isActive("/reports", true)}>
                                 <Link href="/reports">
                                     Laba Rugi
                                 </Link>
                             </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                          <SidebarMenuSubItem>
-                             <SidebarMenuSubButton href="/reports/expenses" asChild isActive={isActive("/reports/expenses")}>
+                             <SidebarMenuSubButton asChild isActive={isActive("/reports/expenses")}>
                                 <Link href="/reports/expenses">
                                     Pengeluaran
                                  </Link>
@@ -180,34 +180,34 @@ export function AppSidebar() {
                 <CollapsibleContent>
                     <SidebarMenuSub>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Kas Harian</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Kas Harian</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Omset Harian</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Omset Harian</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Rekap Mingguan</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Rekap Mingguan</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Omset Bulanan</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Omset Bulanan</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Arus Kas Bulanan</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Arus Kas Bulanan</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Neraca</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Neraca</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Konsolidasi</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Konsolidasi</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                          <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Dashboard Eksekutif</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Dashboard Eksekutif</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Audit Internal</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Audit Internal</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
-                           <SidebarMenuSubButton asChild href="#"><Link href="#">Laporan Tahunan</Link></SidebarMenuSubButton>
+                           <SidebarMenuSubButton href="#">Laporan Tahunan</SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                     </SidebarMenuSub>
                 </CollapsibleContent>
