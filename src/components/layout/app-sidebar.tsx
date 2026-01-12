@@ -101,6 +101,18 @@ export function AppSidebar() {
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild
+                isActive={isActive("/initial-balance")}
+                tooltip="Saldo Awal"
+              >
+                <Link href="/initial-balance">
+                  <Wallet />
+                  Saldo Awal
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
                 isActive={isActive("/sales")}
                 tooltip="Sales"
               >
