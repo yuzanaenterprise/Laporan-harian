@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -87,12 +88,43 @@ export default function TransfersPage() {
     setIsDeleteDialogOpen(false);
   };
 
-  const handleDialogClose = (open: boolean) => {
-    if (!open) {
-      setSelectedMovement(null);
-    }
-    setIsDialogOpen(open);
+  const handleDialogClose = () => {
+    setSelectedMovement(null);
+    setIsDialogOpen(false);
   };
+
+  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const newMovementData = {
+      date: format(new Date(), "yyyy-MM-dd"), // Or get from a date picker
+      branchId: formData.get("branch") as string,
+      fromAccountId: formData.get("fromAccount") as string,
+      toAccountId: formData.get("toAccount") as string,
+      description: formData.get("description") as string,
+      amount: Number(formData.get("amount")),
+      pic: "Current User", // Replace with actual user
+    };
+
+    if (selectedMovement) {
+      // Update existing movement
+      setCashMovements(
+        cashMovements.map((m) =>
+          m.id === selectedMovement.id ? { ...selectedMovement, ...newMovementData } : m
+        )
+      );
+    } else {
+      // Add new movement
+      const newMovement = {
+        ...newMovementData,
+        id: `CM-${Date.now()}`,
+      };
+      setCashMovements([newMovement, ...cashMovements]);
+    }
+
+    handleDialogClose();
+  };
+
 
   return (
     <>
@@ -159,7 +191,7 @@ export default function TransfersPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+      <Dialog open={isDialogOpen} onOpenChange={(open) => !open && handleDialogClose()}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>{selectedMovement ? "Edit Mutasi" : "Input Mutasi Baru"}</DialogTitle>
@@ -167,68 +199,71 @@ export default function TransfersPage() {
                  {selectedMovement ? "Perbarui detail mutasi." : "Isi detail di bawah ini untuk mencatat mutasi kas/bank."}
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="branch" className="text-right">
-                  Cabang
-                </Label>
-                <Select defaultValue={selectedMovement?.branchId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih cabang" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branches.map((branch) => (
-                      <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            <form onSubmit={handleSave}>
+              <div className="grid gap-4 py-4">
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="branch" className="text-right">
+                    Cabang
+                  </Label>
+                  <Select name="branch" defaultValue={selectedMovement?.branchId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih cabang" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="fromAccount" className="text-right">
+                    Dari Akun
+                  </Label>
+                  <Select name="fromAccount" defaultValue={selectedMovement?.fromAccountId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih akun sumber" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="toAccount" className="text-right">
+                    Ke Akun
+                  </Label>
+                  <Select name="toAccount" defaultValue={selectedMovement?.toAccountId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih akun tujuan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="description" className="text-right">
+                    Deskripsi
+                  </Label>
+                  <Textarea id="description" name="description" defaultValue={selectedMovement?.description} placeholder="Contoh: Setoran harian" className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="amount" className="text-right">
+                    Jumlah
+                  </Label>
+                  <Input id="amount" name="amount" type="number" defaultValue={selectedMovement?.amount} placeholder="0.00" className="col-span-3" />
+                </div>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="fromAccount" className="text-right">
-                  Dari Akun
-                </Label>
-                <Select defaultValue={selectedMovement?.fromAccountId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih akun sumber" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="toAccount" className="text-right">
-                  Ke Akun
-                </Label>
-                <Select defaultValue={selectedMovement?.toAccountId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih akun tujuan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="description" className="text-right">
-                  Deskripsi
-                </Label>
-                <Textarea id="description" defaultValue={selectedMovement?.description} placeholder="Contoh: Setoran harian" className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="amount" className="text-right">
-                  Jumlah
-                </Label>
-                <Input id="amount" type="number" defaultValue={selectedMovement?.amount} placeholder="0.00" className="col-span-3" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="submit">Simpan</Button>
-            </DialogFooter>
+              <DialogFooter>
+                <Button type="button" variant="ghost" onClick={handleDialogClose}>Batal</Button>
+                <Button type="submit">Simpan</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         </Dialog>
 
@@ -249,3 +284,5 @@ export default function TransfersPage() {
     </>
   );
 }
+
+    
