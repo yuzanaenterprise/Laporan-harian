@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -30,58 +29,35 @@ import {
 } from "@/components/ui/select";
 import { expenses, expenseCategories, branches } from "@/lib/data";
 import { Printer } from "lucide-react";
-import { format } from "date-fns";
+import { format, getMonth, getYear } from "date-fns";
+import id from "date-fns/locale/id";
+import type { Expense } from "@/lib/types";
 
-type ExpenseReportData = {
-  categoryId: string;
-  categoryName: string;
-  totalAmount: number;
-  transactionCount: number;
-};
+const years = Array.from(new Set(expenses.map(s => getYear(new Date(s.date))))).sort((a,b) => b-a);
+const months = Array.from({length: 12}, (_, i) => format(new Date(0, i), 'MMMM', {locale: id}));
 
 export default function ExpenseReportPage() {
   const [selectedBranch, setSelectedBranch] = useState("all");
-  const [reportData, setReportData] = useState<ExpenseReportData[]>([]);
-  const [totalExpenses, setTotalExpenses] = useState(0);
-  const [period, setPeriod] = useState("");
+  const [selectedYear, setSelectedYear] = useState(getYear(new Date()).toString());
+  const [selectedMonth, setSelectedMonth] = useState((new Date().getMonth()).toString());
+
   const printAreaRef = useRef(null);
 
-  useEffect(() => {
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    setPeriod(format(new Date(), "MMMM yyyy"));
+  const filteredExpenses = useMemo(() => {
+    const year = parseInt(selectedYear);
+    const month = parseInt(selectedMonth);
 
-    const filteredExpenses = expenses.filter((expense) => {
+    return expenses.filter((expense) => {
       const expenseDate = new Date(expense.date);
-      const isCurrentMonth = expenseDate.getMonth() === currentMonth && expenseDate.getFullYear() === currentYear;
+      const isMatchingPeriod = expenseDate.getFullYear() === year && expenseDate.getMonth() === month;
       const isMatchingBranch = selectedBranch === "all" || expense.branchId === selectedBranch;
-      return isCurrentMonth && isMatchingBranch;
+      return isMatchingPeriod && isMatchingBranch;
     });
+  }, [selectedBranch, selectedYear, selectedMonth]);
 
-    const groupedExpenses = filteredExpenses.reduce((acc, expense) => {
-      if (!acc[expense.categoryId]) {
-        acc[expense.categoryId] = {
-          totalAmount: 0,
-          transactionCount: 0,
-        };
-      }
-      acc[expense.categoryId].totalAmount += expense.amount;
-      acc[expense.categoryId].transactionCount++;
-      return acc;
-    }, {} as Record<string, { totalAmount: number; transactionCount: number }>);
-
-    const data: ExpenseReportData[] = Object.entries(groupedExpenses)
-      .map(([categoryId, values]) => ({
-        categoryId,
-        categoryName: expenseCategories.find((c) => c.id === categoryId)?.name || "Lain-lain",
-        totalAmount: values.totalAmount,
-        transactionCount: values.transactionCount,
-      }))
-      .sort((a, b) => b.totalAmount - a.totalAmount);
-
-    setReportData(data);
-    setTotalExpenses(data.reduce((sum, item) => sum + item.totalAmount, 0));
-  }, [selectedBranch]);
+  const totalExpenses = useMemo(() => {
+    return filteredExpenses.reduce((sum, item) => sum + item.amount, 0);
+  }, [filteredExpenses]);
 
   const handlePrint = () => {
     window.print();
@@ -94,14 +70,31 @@ export default function ExpenseReportPage() {
     }).format(amount);
 
   const selectedBranchName = branches.find(b => b.id === selectedBranch)?.name || "Semua Cabang";
+  const periodString = `${months[parseInt(selectedMonth)]} ${selectedYear}`;
 
   return (
     <>
       <PageHeader
-        title="Laporan Pengeluaran"
-        description={`Laporan pengeluaran bulanan berdasarkan kategori untuk ${period}.`}
+        title="Laporan Rincian Pengeluaran"
+        description={`Rincian pengeluaran bulanan untuk ${periodString}.`}
       >
         <div className="flex items-center gap-2 no-print">
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Pilih Tahun" />
+                </SelectTrigger>
+                <SelectContent>
+                    {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+                </SelectContent>
+            </Select>
+             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Pilih Bulan" />
+                </SelectTrigger>
+                <SelectContent>
+                    {months.map((m, i) => <SelectItem key={i} value={i.toString()}>{m}</SelectItem>)}
+                </SelectContent>
+            </Select>
            <Select value={selectedBranch} onValueChange={setSelectedBranch}>
                 <SelectTrigger className="w-[180px]">
                     <SelectValue placeholder="Pilih Cabang" />
@@ -121,41 +114,52 @@ export default function ExpenseReportPage() {
       </PageHeader>
       <div ref={printAreaRef} className="print-area">
         <div className="print-header hidden text-center mb-8">
-           <h1 className="font-headline text-3xl font-bold">Laporan Pengeluaran</h1>
+           <h1 className="font-headline text-3xl font-bold">Laporan Rincian Pengeluaran</h1>
            <p className="text-muted-foreground">{selectedBranchName}</p>
-           <p className="text-sm text-muted-foreground">{period}</p>
+           <p className="text-sm text-muted-foreground">{periodString}</p>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle>Ringkasan Pengeluaran</CardTitle>
+            <CardTitle>Rincian Pengeluaran</CardTitle>
             <CardDescription>
-                Cabang: {selectedBranchName} | Periode: {period}
+                Cabang: {selectedBranchName} | Periode: {periodString}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kategori Pengeluaran</TableHead>
-                  <TableHead className="text-right">Jumlah Transaksi</TableHead>
-                  <TableHead className="text-right">Total Jumlah</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Cabang</TableHead>
+                  <TableHead>Kategori</TableHead>
+                  <TableHead>Deskripsi</TableHead>
+                  <TableHead>Penerima</TableHead>
+                  <TableHead className="text-right">Jumlah</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {reportData.map((item) => (
-                  <TableRow key={item.categoryId}>
-                    <TableCell className="font-medium">{item.categoryName}</TableCell>
-                    <TableCell className="text-right">{item.transactionCount}</TableCell>
-                    <TableCell className="text-right text-red-600">
-                      {formatCurrency(item.totalAmount)}
+                {filteredExpenses.length > 0 ? (
+                  filteredExpenses.map((expense) => (
+                    <TableRow key={expense.id}>
+                      <TableCell>{format(new Date(expense.date), "dd/MM/yyyy")}</TableCell>
+                      <TableCell>{branches.find(b => b.id === expense.branchId)?.name}</TableCell>
+                      <TableCell>{expenseCategories.find(c => c.id === expense.categoryId)?.name}</TableCell>
+                      <TableCell className="font-medium">{expense.description}</TableCell>
+                      <TableCell>{expense.supplier}</TableCell>
+                      <TableCell className="text-right text-red-600">{formatCurrency(expense.amount)}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center">
+                      Tidak ada data pengeluaran untuk periode ini.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
               <TableFooter>
                 <TableRow className="font-bold text-lg">
-                    <TableCell>Total Pengeluaran</TableCell>
-                    <TableCell></TableCell>
+                    <TableCell colSpan={5}>Total Pengeluaran</TableCell>
                     <TableCell className="text-right">{formatCurrency(totalExpenses)}</TableCell>
                 </TableRow>
               </TableFooter>
