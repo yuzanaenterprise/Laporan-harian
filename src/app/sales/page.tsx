@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { sales as initialSales, branches, services, staff } from "@/lib/data";
+import { sales as initialSales, branches, services, staff, paymentMethods, accounts } from "@/lib/data";
 import { PlusCircle, Edit, Trash2 } from "lucide-react";
 import {
   Dialog,
@@ -85,13 +85,56 @@ export default function SalesPage() {
     }
     setIsDeleteDialogOpen(false);
   };
+  
+  const handleDialogClose = () => {
+    setSelectedSale(null);
+    setIsDialogOpen(false);
+  };
 
-  const handleDialogClose = (open: boolean) => {
-    if (!open) {
-      setSelectedSale(null);
+  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    const branchId = formData.get("branchId") as string;
+    const paymentMethodId = formData.get("paymentMethodId") as string;
+    const amount = Number(formData.get("total"));
+    
+    // Auto-determine account based on branch and payment method
+    const targetAccount = accounts.find(acc => acc.branchId === branchId && acc.id.includes(paymentMethodId));
+
+    const saleData = {
+      date: formData.get("date") as string || format(new Date(), "yyyy-MM-dd"),
+      invoiceNumber: formData.get("invoiceNumber") as string,
+      branchId: branchId,
+      serviceId: formData.get("serviceId") as string,
+      staffId: formData.get("staffId") as string,
+      total: amount,
+      paymentMethodId: paymentMethodId,
+      accountId: targetAccount ? targetAccount.id : '', // Set account ID
+      // Dummy values for fields not in form
+      quantity: 1, 
+      price: amount,
+      discount: 0,
+    };
+
+    if (selectedSale) {
+      // Update existing sale
+      setSales(
+        sales.map((s) =>
+          s.id === selectedSale.id ? { ...selectedSale, ...saleData } : s
+        )
+      );
+    } else {
+      // Add new sale
+      const newSale = {
+        ...saleData,
+        id: `SALE-${Date.now()}`,
+      };
+      setSales([newSale, ...sales]);
     }
-    setIsDialogOpen(open);
-  }
+    
+    handleDialogClose();
+  };
 
   return (
     <>
@@ -120,6 +163,7 @@ export default function SalesPage() {
                 <TableHead>Cabang</TableHead>
                 <TableHead>Layanan</TableHead>
                 <TableHead>Terapis</TableHead>
+                <TableHead>Metode Bayar</TableHead>
                 <TableHead className="text-right">Jumlah</TableHead>
                 <TableHead className="text-right no-print">Aksi</TableHead>
               </TableRow>
@@ -142,6 +186,9 @@ export default function SalesPage() {
                   <TableCell>
                     {staff.find((s) => s.id === sale.staffId)?.name}
                   </TableCell>
+                  <TableCell>
+                    {paymentMethods.find((p) => p.id === sale.paymentMethodId)?.name}
+                  </TableCell>
                   <TableCell className="text-right">
                     {formatCurrency(sale.total)}
                   </TableCell>
@@ -160,7 +207,7 @@ export default function SalesPage() {
         </CardContent>
       </Card>
       
-      <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+      <Dialog open={isDialogOpen} onOpenChange={(open) => !open && handleDialogClose()}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
               <DialogTitle>{selectedSale ? "Edit Penjualan" : "Input Penjualan Baru"}</DialogTitle>
@@ -168,62 +215,92 @@ export default function SalesPage() {
                 {selectedSale ? "Perbarui detail penjualan." : "Isi detail di bawah ini untuk mencatat penjualan baru."}
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="branch" className="text-right">
-                  Cabang
-                </Label>
-                <Select defaultValue={selectedSale?.branchId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih cabang" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branches.map((branch) => (
-                      <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            <form onSubmit={handleSave}>
+              <div className="grid gap-4 py-4">
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="date" className="text-right">
+                    Tanggal
+                  </Label>
+                  <Input id="date" name="date" type="date" defaultValue={selectedSale?.date ? format(new Date(selectedSale.date), "yyyy-MM-dd") : format(new Date(), "yyyy-MM-dd")} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="invoiceNumber" className="text-right">
+                    No. Resit
+                  </Label>
+                  <Input id="invoiceNumber" name="invoiceNumber" defaultValue={selectedSale?.invoiceNumber || `INV-${Date.now()}`} className="col-span-3" />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="branchId" className="text-right">
+                    Cabang
+                  </Label>
+                  <Select name="branchId" defaultValue={selectedSale?.branchId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih cabang" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="serviceId" className="text-right">
+                    Layanan
+                  </Label>
+                  <Select name="serviceId" defaultValue={selectedSale?.serviceId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih layanan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {services.map((service) => (
+                        <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="staffId" className="text-right">
+                    Terapis
+                  </Label>
+                  <Select name="staffId" defaultValue={selectedSale?.staffId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih terapis" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {staff.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="paymentMethodId" className="text-right">
+                    Metode Bayar
+                  </Label>
+                  <Select name="paymentMethodId" defaultValue={selectedSale?.paymentMethodId}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Pilih metode pembayaran" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {paymentMethods.map((method) => (
+                        <SelectItem key={method.id} value={method.id}>{method.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="total" className="text-right">
+                    Jumlah
+                  </Label>
+                  <Input id="total" name="total" type="number" defaultValue={selectedSale?.total} placeholder="0.00" className="col-span-3" />
+                </div>
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="service" className="text-right">
-                  Layanan
-                </Label>
-                <Select defaultValue={selectedSale?.serviceId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih layanan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {services.map((service) => (
-                      <SelectItem key={service.id} value={service.id}>{service.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="therapist" className="text-right">
-                  Terapis
-                </Label>
-                <Select defaultValue={selectedSale?.staffId}>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih terapis" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {staff.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="amount" className="text-right">
-                  Jumlah
-                </Label>
-                <Input id="amount" type="number" defaultValue={selectedSale?.total} placeholder="0.00" className="col-span-3" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="submit">Simpan</Button>
-            </DialogFooter>
+              <DialogFooter>
+                <Button type="button" variant="ghost" onClick={handleDialogClose}>Batal</Button>
+                <Button type="submit">Simpan</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         </Dialog>
 
