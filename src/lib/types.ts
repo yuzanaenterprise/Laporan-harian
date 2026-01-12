@@ -11,7 +11,7 @@ export type PaymentMethod = {
 export type Account = {
   id: string;
   name: string;
-  branchId: string;
+  branchId: string | 'all';
 };
 
 export type Service = {

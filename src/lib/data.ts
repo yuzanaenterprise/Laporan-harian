@@ -21,6 +21,7 @@ export const accounts: Account[] = [
   { id: 'bank-b', name: 'Bank Cabang B', branchId: 'C02' },
   { id: 'cash-c', name: 'Cash Drawer Cabang C', branchId: 'C03' },
   { id: 'bank-c', name: 'Bank Cabang C', branchId: 'C03' },
+  { id: 'external', name: 'Sumber Dana Eksternal', branchId: 'all' },
 ];
 
 export const services: Service[] = [
