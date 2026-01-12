@@ -3,6 +3,7 @@ import './globals.css';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { Toaster } from '@/components/ui/toaster';
+import { ClientOnly } from '@/components/client-only';
 
 export const metadata: Metadata = {
   title: 'Kedai Keuangan',
@@ -23,7 +24,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <SidebarProvider>
-          <AppSidebar />
+          <ClientOnly>
+            <AppSidebar />
+          </ClientOnly>
           <SidebarInset>
             <div className="p-4 sm:p-6 lg:p-8">
               {children}
