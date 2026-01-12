@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,17 +18,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cashMovements, accounts, branches } from "@/lib/data";
-import { PlusCircle, ArrowRight } from "lucide-react";
+import { cashMovements as initialCashMovements, accounts, branches } from "@/lib/data";
+import { PlusCircle, ArrowRight, Edit, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -39,13 +49,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
+import type { CashMovement } from "@/lib/types";
 
 export default function TransfersPage() {
+  const [cashMovements, setCashMovements] = useState(initialCashMovements);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedMovement, setSelectedMovement] = useState<CashMovement | null>(null);
+  const [movementToDelete, setMovementToDelete] = useState<string | null>(null);
+
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "BND",
     }).format(amount);
+
+  const handleAddNew = () => {
+    setSelectedMovement(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEdit = (movement: CashMovement) => {
+    setSelectedMovement(movement);
+    setIsDialogOpen(true);
+  };
+
+  const handleDeleteConfirmation = (id: string) => {
+    setMovementToDelete(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleDelete = () => {
+    if (movementToDelete) {
+      setCashMovements(cashMovements.filter(m => m.id !== movementToDelete));
+      setMovementToDelete(null);
+    }
+    setIsDeleteDialogOpen(false);
+  };
+
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      setSelectedMovement(null);
+    }
+    setIsDialogOpen(open);
+  };
 
   return (
     <>
@@ -53,84 +100,10 @@ export default function TransfersPage() {
         title="Mutasi Kas & Bank"
         description="Transaksi non-operasional seperti setoran, penarikan, dan transfer."
       >
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2" />
-              Input Mutasi
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Input Mutasi Baru</DialogTitle>
-              <DialogDescription>
-                Isi detail di bawah ini untuk mencatat mutasi kas/bank.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="branch" className="text-right">
-                  Cabang
-                </Label>
-                <Select>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih cabang" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branches.map((branch) => (
-                      <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="fromAccount" className="text-right">
-                  Dari Akun
-                </Label>
-                <Select>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih akun sumber" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="toAccount" className="text-right">
-                  Ke Akun
-                </Label>
-                <Select>
-                  <SelectTrigger className="col-span-3">
-                    <SelectValue placeholder="Pilih akun tujuan" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="description" className="text-right">
-                  Deskripsi
-                </Label>
-                <Textarea id="description" placeholder="Contoh: Setoran harian" className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="amount" className="text-right">
-                  Jumlah
-                </Label>
-                <Input id="amount" type="number" placeholder="0.00" className="col-span-3" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="submit">Simpan</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={handleAddNew}>
+          <PlusCircle className="mr-2" />
+          Input Mutasi
+        </Button>
       </PageHeader>
       <Card>
         <CardHeader>
@@ -149,6 +122,7 @@ export default function TransfersPage() {
                 <TableHead>Alur Dana</TableHead>
                 <TableHead>PIC</TableHead>
                 <TableHead className="text-right">Jumlah</TableHead>
+                <TableHead className="text-right no-print">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -170,12 +144,108 @@ export default function TransfersPage() {
                   <TableCell className="text-right">
                     {formatCurrency(movement.amount)}
                   </TableCell>
+                  <TableCell className="text-right no-print">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(movement)}>
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDeleteConfirmation(movement.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={isDialogOpen} onOpenChange={handleDialogClose}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>{selectedMovement ? "Edit Mutasi" : "Input Mutasi Baru"}</DialogTitle>
+              <DialogDescription>
+                 {selectedMovement ? "Perbarui detail mutasi." : "Isi detail di bawah ini untuk mencatat mutasi kas/bank."}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+               <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="branch" className="text-right">
+                  Cabang
+                </Label>
+                <Select defaultValue={selectedMovement?.branchId}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Pilih cabang" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {branches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="fromAccount" className="text-right">
+                  Dari Akun
+                </Label>
+                <Select defaultValue={selectedMovement?.fromAccountId}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Pilih akun sumber" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((account) => (
+                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="toAccount" className="text-right">
+                  Ke Akun
+                </Label>
+                <Select defaultValue={selectedMovement?.toAccountId}>
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Pilih akun tujuan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((account) => (
+                      <SelectItem key={account.id} value={account.id}>{account.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="description" className="text-right">
+                  Deskripsi
+                </Label>
+                <Textarea id="description" defaultValue={selectedMovement?.description} placeholder="Contoh: Setoran harian" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="amount" className="text-right">
+                  Jumlah
+                </Label>
+                <Input id="amount" type="number" defaultValue={selectedMovement?.amount} placeholder="0.00" className="col-span-3" />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="submit">Simpan</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Tindakan ini tidak dapat diurungkan. Ini akan menghapus data mutasi secara permanen.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Batal</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete}>Hapus</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
     </>
   );
 }
