@@ -36,20 +36,23 @@ export type Staff = {
   komisi?: number;
 };
 
+export type SaleItem = {
+  serviceId: string;
+  staffId: string;
+  quantity: number;
+  price: number;
+};
+
 export type Sale = {
   id: string;
   date: string; // Using string to simplify data handling
   branchId: string;
   invoiceNumber: string;
   customer?: string;
-  serviceId: string;
-  quantity: number;
-  price: number;
-  discount: number;
+  items: SaleItem[];
   total: number;
   paymentMethodId: string;
   accountId: string;
-  staffId: string;
   notes?: string;
 };
 

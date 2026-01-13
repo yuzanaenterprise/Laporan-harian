@@ -38,14 +38,17 @@
       "branchId": "C01",
       "invoiceNumber": "INV-20240728-1",
       "customer": "Customer 1",
-      "serviceId": "S01",
-      "quantity": 1,
-      "price": 45,
-      "discount": 0,
+      "items": [
+        {
+          "serviceId": "S01",
+          "quantity": 1,
+          "price": 45,
+          "staffId": "ST01"
+        }
+      ],
       "total": 45,
       "paymentMethodId": "cash",
-      "accountId": "cash-a",
-      "staffId": "ST01"
+      "accountId": "cash-a"
     },
     {
       "id": "SALE-2",
@@ -53,14 +56,17 @@
       "branchId": "C02",
       "invoiceNumber": "INV-20240727-2",
       "customer": "Customer 2",
-      "serviceId": "S02",
-      "quantity": 1,
-      "price": 30,
-      "discount": 0,
+      "items": [
+        {
+          "serviceId": "S02",
+          "quantity": 1,
+          "price": 30,
+          "staffId": "ST03"
+        }
+      ],
       "total": 30,
       "paymentMethodId": "bank",
-      "accountId": "bank-b",
-      "staffId": "ST03"
+      "accountId": "bank-b"
     },
     {
       "id": "SALE-3",
@@ -68,14 +74,23 @@
       "branchId": "C03",
       "invoiceNumber": "INV-20240726-3",
       "customer": "Customer 3",
-      "serviceId": "S03",
-      "quantity": 1,
-      "price": 70,
-      "discount": 5,
-      "total": 65,
+      "items": [
+        {
+          "serviceId": "S01",
+          "quantity": 1,
+          "price": 45,
+          "staffId": "ST05"
+        },
+        {
+          "serviceId": "S02",
+          "quantity": 1,
+          "price": 30,
+          "staffId": "ST05"
+        }
+      ],
+      "total": 75,
       "paymentMethodId": "card",
-      "accountId": "cash-c",
-      "staffId": "ST05"
+      "accountId": "cash-c"
     },
     {
       "id": "SALE-4",
@@ -83,14 +98,17 @@
       "branchId": "C01",
       "invoiceNumber": "INV-20240725-4",
       "customer": "Customer 4",
-      "serviceId": "S04",
-      "quantity": 1,
-      "price": 25,
-      "discount": 0,
+      "items": [
+        {
+          "serviceId": "S04",
+          "quantity": 1,
+          "price": 25,
+          "staffId": "ST02"
+        }
+      ],
       "total": 25,
       "paymentMethodId": "ewallet",
-      "accountId": "bank-a",
-      "staffId": "ST02"
+      "accountId": "bank-a"
     },
     {
       "id": "SALE-5",
@@ -98,89 +116,17 @@
       "branchId": "C02",
       "invoiceNumber": "INV-20240724-5",
       "customer": "Customer 5",
-      "serviceId": "S05",
-      "quantity": 2,
-      "price": 10,
-      "discount": 0,
+      "items": [
+        {
+          "serviceId": "S05",
+          "quantity": 2,
+          "price": 10,
+          "staffId": "ST04"
+        }
+      ],
       "total": 20,
       "paymentMethodId": "cash",
-      "accountId": "cash-b",
-      "staffId": "ST04"
-    },
-    {
-      "id": "SALE-6",
-      "daysAgo": 5,
-      "branchId": "C03",
-      "invoiceNumber": "INV-20240723-6",
-      "customer": "Customer 6",
-      "serviceId": "S01",
-      "quantity": 1,
-      "price": 45,
-      "discount": 0,
-      "total": 45,
-      "paymentMethodId": "bank",
-      "accountId": "bank-c",
-      "staffId": "ST05"
-    },
-    {
-      "id": "SALE-7",
-      "daysAgo": 6,
-      "branchId": "C01",
-      "invoiceNumber": "INV-20240722-7",
-      "customer": "Customer 7",
-      "serviceId": "S02",
-      "quantity": 1,
-      "price": 30,
-      "discount": 0,
-      "total": 30,
-      "paymentMethodId": "card",
-      "accountId": "cash-a",
-      "staffId": "ST01"
-    },
-    {
-      "id": "SALE-8",
-      "daysAgo": 7,
-      "branchId": "C02",
-      "invoiceNumber": "INV-20240721-8",
-      "customer": "Customer 8",
-      "serviceId": "S03",
-      "quantity": 1,
-      "price": 70,
-      "discount": 10,
-      "total": 60,
-      "paymentMethodId": "ewallet",
-      "accountId": "bank-b",
-      "staffId": "ST03"
-    },
-    {
-      "id": "SALE-9",
-      "daysAgo": 8,
-      "branchId": "C03",
-      "invoiceNumber": "INV-20240720-9",
-      "customer": "Customer 9",
-      "serviceId": "S04",
-      "quantity": 1,
-      "price": 25,
-      "discount": 0,
-      "total": 25,
-      "paymentMethodId": "cash",
-      "accountId": "cash-c",
-      "staffId": "ST05"
-    },
-    {
-      "id": "SALE-10",
-      "daysAgo": 9,
-      "branchId": "C01",
-      "invoiceNumber": "INV-20240719-10",
-      "customer": "Customer 10",
-      "serviceId": "S05",
-      "quantity": 3,
-      "price": 10,
-      "discount": 0,
-      "total": 30,
-      "paymentMethodId": "bank",
-      "accountId": "bank-a",
-      "staffId": "ST02"
+      "accountId": "cash-b"
     }
   ],
   "expenses": [
